@@ -1,0 +1,27 @@
+name: バグ報告
+description: サイトの不具合を報告する
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: 何が起きましたか?
+      description: 期待した動作と、実際に起きたことを教えてください。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順
+      placeholder: |
+        1. ...
+        2. ...
+  - type: input
+    id: url
+    attributes:
+      label: 発生したページの URL
+  - type: input
+    id: env
+    attributes:
+      label: 環境(ブラウザ・OS)

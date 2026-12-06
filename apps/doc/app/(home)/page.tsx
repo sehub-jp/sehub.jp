@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ReportBugLink } from '@sehub/ui/report-bug-link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { source } from '@/lib/source';
 
@@ -52,7 +53,10 @@ export default function Home() {
     </div>
     <footer className="mt-16 border-t border-fd-border">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-8 text-sm text-fd-muted-foreground">
-        <span>© Sehub</span>
+        <div className="flex items-center gap-5">
+          <span>© Sehub</span>
+          <ReportBugLink className="hover:text-fd-foreground" />
+        </div>
         <ThemeToggle />
       </div>
     </footer>

@@ -1,3 +1,4 @@
+import { ReportBugLink } from "@sehub/ui/report-bug-link";
 import { ThemeToggle } from "@sehub/ui/theme-toggle";
 import { Header } from "@/components/header";
 import { ToolBrowser } from "@/components/tool-browser";
@@ -21,7 +22,10 @@ export default function Home() {
       </main>
       <footer className="mt-24 border-t border-border">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-8 text-sm text-muted-foreground">
-          <span>© Sehub</span>
+          <div className="flex items-center gap-5">
+            <span>© Sehub</span>
+            <ReportBugLink className="hover:text-foreground" />
+          </div>
           <ThemeToggle />
         </div>
       </footer>
