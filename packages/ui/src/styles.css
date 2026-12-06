@@ -1,3 +1,15 @@
 /* Default ui-sdk theme, shipped in @ui-sdk/core. */
 @import "@ui-sdk/core/layer.css";
 @import "@ui-sdk/core/web.css";
+
+/* Follow the saved choice (set on <html> as data-color-scheme); `light-dark()` tokens react to it. */
+:root,
+[data-color-scheme="system"] {
+  color-scheme: light dark;
+}
+[data-color-scheme="light"] {
+  color-scheme: light;
+}
+[data-color-scheme="dark"] {
+  color-scheme: dark;
+}
