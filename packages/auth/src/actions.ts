@@ -3,8 +3,9 @@ import { getSupabase } from "./client";
 import { mainUrl, safeNext } from "./urls";
 
 export type AuthResult = { ok: true; message?: string } | { ok: false; error: string };
+export type SignUpResult = { ok: true; needsConfirmation: boolean } | { ok: false; error: string };
 
-const NOT_CONFIGURED: AuthResult = { ok: false, error: "認証が設定されていません。" };
+const NOT_CONFIGURED = { ok: false, error: "認証が設定されていません。" } as const;
 
 /** ログイン後に戻るページ(メインサイトの callback を経由する)。 */
 function callbackUrl(next: string | null | undefined) {
@@ -20,23 +21,30 @@ export async function signInWithPassword(email: string, password: string): Promi
   return error ? { ok: false, error: translate(error.message) } : { ok: true };
 }
 
+/** 登録完了ページ(確認メールのリンクを開いた後、またはメール確認が不要なときに表示する)。 */
+export function signUpDoneUrl(next?: string | null) {
+  const url = new URL("/signup/done", mainUrl);
+  const safe = safeNext(next);
+  if (safe !== "/") url.searchParams.set("next", safe);
+  return url.toString();
+}
+
 export async function signUpWithPassword(
   email: string,
   password: string,
   next?: string | null,
-): Promise<AuthResult> {
+): Promise<SignUpResult> {
   const supabase = getSupabase();
   if (!supabase) return NOT_CONFIGURED;
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: callbackUrl(next) },
+    // 確認メールのリンク → callback でセッション作成 → 登録完了ページ、の順に移動する。
+    options: { emailRedirectTo: callbackUrl(signUpDoneUrl(next)) },
   });
   if (error) return { ok: false, error: translate(error.message) };
-  // メール確認が有効な場合、session は空で、確認メールが送られる。
-  return data.session
-    ? { ok: true }
-    : { ok: true, message: "確認メールを送信しました。メール内のリンクを開くと登録が完了します。" };
+  // メール確認が有効な場合は session が空で、確認メールが送られる。
+  return { ok: true, needsConfirmation: !data.session };
 }
 
 /** OAuth ログイン。成功するとブラウザが外部サービスへ移動する。 */

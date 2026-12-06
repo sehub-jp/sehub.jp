@@ -3,9 +3,9 @@
 import { Button } from "@sehub/ui/button";
 import { Input } from "@sehub/ui/input";
 import { authEnabled } from "@sehub/auth/client";
-import { signInWithOAuth, signInWithPassword, signUpWithPassword } from "@sehub/auth/actions";
+import { signInWithOAuth, signInWithPassword, signUpDoneUrl, signUpWithPassword } from "@sehub/auth/actions";
 import { safeNext } from "@sehub/auth/urls";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 function GoogleIcon() {
@@ -35,6 +35,7 @@ function GitHubIcon() {
 type Status = { kind: "error" | "info"; text: string } | null;
 
 export function LoginForm() {
+  const router = useRouter();
   const next = useSearchParams().get("next");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -59,6 +60,22 @@ export function LoginForm() {
     if (!result.ok) return setStatus({ kind: "error", text: result.error });
     if (result.message) return setStatus({ kind: "info", text: result.message });
     if (redirect) goNext();
+  }
+
+  async function signUp() {
+    setBusy(true);
+    setStatus(null);
+    const result = await signUpWithPassword(email, password, next);
+    if (!result.ok) {
+      setBusy(false);
+      return setStatus({ kind: "error", text: result.error });
+    }
+    if (result.needsConfirmation) {
+      router.push(`/signup/check-email?${new URLSearchParams({ email })}`);
+    } else {
+      const done = new URL(signUpDoneUrl(next));
+      router.push(done.pathname + done.search);
+    }
   }
 
   function onSubmit(event: FormEvent) {
@@ -128,7 +145,7 @@ export function LoginForm() {
           <Button
             type="button"
             disabled={busy}
-            onClick={() => run(() => signUpWithPassword(email, password, next))}
+            onClick={signUp}
           >
             新規登録
           </Button>
