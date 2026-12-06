@@ -6,7 +6,7 @@
   "exports": {
     "./button": "./src/button.tsx",
     "./input": "./src/input.tsx",
-    "./cn": "./src/cn.ts"
+    "./styles.css": "./src/styles.css"
   },
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.24",

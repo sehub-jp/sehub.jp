@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@source "../../../packages/ui/src";
+@import "@sehub/ui/styles.css";
 
 :root {
   --background: #ffffff;
