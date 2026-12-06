@@ -1,3 +1,4 @@
+import { GitHubLink } from "@sehub/ui/github-link";
 import { Logo } from "@sehub/ui/logo";
 import { Button } from "@sehub/ui/button";
 import { site } from "./site";
@@ -17,7 +18,7 @@ export function Header() {
           <a href="#features" className="hidden px-3 py-1.5 text-muted-foreground hover:text-foreground sm:block">
             特長
           </a>
-          <a href={site.githubUrl} className="px-3 py-1.5 text-muted-foreground hover:text-foreground">GitHub</a>
+          <GitHubLink href={site.githubUrl} className="mx-2" />
           <Button render={<a href={site.docUrl} />}>ドキュメント</Button>
         </nav>
       </div>

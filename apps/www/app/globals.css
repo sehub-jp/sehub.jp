@@ -2,6 +2,7 @@
 @layer theme, base, ui-sdk, components, utilities;
 @import "@sehub/ui/styles.css";
 @import "tailwindcss";
+@source "../../../packages/ui/src";
 
 /* Tailwind colors follow the ui-sdk theme tokens, so light/dark stay in sync. */
 @theme inline {

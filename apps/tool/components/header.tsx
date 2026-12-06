@@ -1,3 +1,4 @@
+import { GitHubLink } from "@sehub/ui/github-link";
 import { Logo } from "@sehub/ui/logo";
 export function Header() {
   return (
@@ -7,10 +8,10 @@ export function Header() {
           <Logo />
           Sehub <span className="font-normal text-muted-foreground">Tools</span>
         </a>
-        <nav className="flex gap-5 text-sm text-muted-foreground">
+        <nav className="flex items-center gap-5 text-sm text-muted-foreground">
           <a href="https://sehub.jp" className="hover:text-foreground">ホーム</a>
           <a href="https://doc.sehub.jp" className="hover:text-foreground">ドキュメント</a>
-          <a href="https://github.com/sehub-jp/sehub.jp" className="hover:text-foreground">GitHub</a>
+          <GitHubLink href="https://github.com/sehub-jp/sehub.jp" />
         </nav>
       </div>
     </header>
