@@ -28,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <SitePreferences>{children}</SitePreferences>
-        <Analytics />
+        <Analytics gtmId="GTM-WC3RM9PT" />
       </body>
     </html>
   );
