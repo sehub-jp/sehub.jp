@@ -8,7 +8,7 @@ export function Footer() {
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-8 text-sm text-muted-foreground">
         <div className="flex items-center gap-5">
           <span>© {site.name}</span>
-          <ReportBugLink className="inline-flex h-8 items-center border border-foreground px-3 text-foreground transition-colors hover:bg-foreground/[0.06]" />
+          <ReportBugLink />
         </div>
         <ThemeToggle />
       </div>

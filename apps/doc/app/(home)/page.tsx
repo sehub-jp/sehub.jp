@@ -55,7 +55,7 @@ export default function Home() {
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-8 text-sm text-fd-muted-foreground">
         <div className="flex items-center gap-5">
           <span>© Sehub</span>
-          <ReportBugLink className="inline-flex h-8 items-center border border-fd-foreground px-3 text-fd-foreground transition-colors hover:bg-fd-foreground/[0.06]" />
+          <ReportBugLink className="inline-flex h-8 items-center bg-fd-foreground px-3 text-fd-background transition-opacity hover:opacity-85" />
         </div>
         <ThemeToggle />
       </div>

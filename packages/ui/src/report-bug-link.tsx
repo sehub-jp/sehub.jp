@@ -11,6 +11,9 @@ const ISSUES_URL = "https://github.com/sehub-jp/sehub.jp/issues/new";
 export function ReportBugLink({ children = "バグを報告", onClick, ...props }: Omit<ComponentProps<"a">, "href">) {
   return (
     <a
+      // ui-sdk の Button と同じ見た目(tool の「すべて」と同じ solid)にする。
+      data-slot="button"
+      data-variant="solid"
       {...props}
       href={`${ISSUES_URL}?template=bug_report.yml`}
       target="_blank"
