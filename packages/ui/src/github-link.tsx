@@ -8,7 +8,7 @@ export function GitHubLink({ href, className = "", ...props }: ComponentProps<"a
       target="_blank"
       rel="noreferrer"
       aria-label="GitHub"
-      className={`inline-flex size-8 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground ${className}`}
+      className={`inline-flex size-8 items-center justify-center border border-foreground text-foreground transition-colors hover:bg-foreground/[0.06] ${className}`}
       {...props}
     >
       <svg aria-hidden viewBox="0 0 16 16" width="16" height="16">
