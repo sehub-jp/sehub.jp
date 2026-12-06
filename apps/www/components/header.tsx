@@ -1,6 +1,5 @@
 import { GitHubLink } from "@sehub/ui/github-link";
 import { Logo } from "@sehub/ui/logo";
-import { Button } from "@sehub/ui/button";
 import { site } from "./site";
 
 export function Header() {
@@ -11,15 +10,10 @@ export function Header() {
           <Logo />
           {site.name}
         </a>
-        <nav className="flex items-center gap-1 text-sm">
-          <a href="#products" className="hidden px-3 py-1.5 text-muted-foreground hover:text-foreground sm:block">
-            プロダクト
-          </a>
-          <a href="#features" className="hidden px-3 py-1.5 text-muted-foreground hover:text-foreground sm:block">
-            特長
-          </a>
-          <GitHubLink href={site.githubUrl} className="mx-2" />
-          <Button render={<a href={site.docUrl} />}>ドキュメント</Button>
+        <nav className="flex items-center gap-5 text-sm text-muted-foreground">
+          <a href={site.docUrl} className="hover:text-foreground">ドキュメント</a>
+          <a href={site.toolUrl} className="hover:text-foreground">ツール</a>
+          <GitHubLink href={site.githubUrl} />
         </nav>
       </div>
     </header>
