@@ -2,7 +2,7 @@ import { HomeLayout } from 'fumadocs-ui/layouts/home';
 import type { ReactNode } from 'react';
 import { GitHubLink } from '@/components/github-link';
 import { SearchTrigger } from '@/components/search-trigger';
-import { baseOptions, githubUrl } from '@/lib/layout.shared';
+import { authLink, baseOptions, githubUrl } from '@/lib/layout.shared';
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
@@ -13,8 +13,9 @@ export default function Layout({ children }: { children: ReactNode }) {
       themeSwitch={{ enabled: false }}
       searchToggle={{ enabled: false }}
       links={[
-        ...(baseOptions.links ?? []),
+        ...(baseOptions.links ?? []).filter((link) => link !== authLink),
         { type: 'custom', secondary: true, children: <SearchTrigger /> },
+        authLink,
         { type: 'custom', secondary: true, children: <GitHubLink href={githubUrl} /> },
       ]}
     >

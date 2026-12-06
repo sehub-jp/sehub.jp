@@ -1,0 +1,24 @@
+{
+  "name": "@sehub/auth",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./client": "./src/client.ts",
+    "./urls": "./src/urls.ts",
+    "./actions": "./src/actions.ts",
+    "./auth-button": "./src/auth-button.tsx"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "react": "19.3.1",
+    "typescript": "^5"
+  }
+}
