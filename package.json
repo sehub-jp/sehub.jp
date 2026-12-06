@@ -1,0 +1,14 @@
+{
+  "name": "sehub.jp",
+  "private": true,
+  "packageManager": "pnpm@10.26.1",
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "dev:www": "pnpm --filter @sehub/www dev",
+    "dev:doc": "pnpm --filter @sehub/doc dev",
+    "dev:tool": "pnpm --filter @sehub/tool dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r --if-present lint"
+  },
+  "engines": { "node": ">=22.12.0" }
+}
