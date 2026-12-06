@@ -17,6 +17,7 @@ export function Header() {
           <a href="#features" className="hidden px-3 py-1.5 text-muted-foreground hover:text-foreground sm:block">
             特長
           </a>
+          <a href={site.githubUrl} className="px-3 py-1.5 text-muted-foreground hover:text-foreground">GitHub</a>
           <Button render={<a href={site.docUrl} />}>ドキュメント</Button>
         </nav>
       </div>

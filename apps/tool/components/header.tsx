@@ -10,6 +10,7 @@ export function Header() {
         <nav className="flex gap-5 text-sm text-muted-foreground">
           <a href="https://sehub.jp" className="hover:text-foreground">ホーム</a>
           <a href="https://doc.sehub.jp" className="hover:text-foreground">ドキュメント</a>
+          <a href="https://github.com/sehub-jp/sehub.jp" className="hover:text-foreground">GitHub</a>
         </nav>
       </div>
     </header>

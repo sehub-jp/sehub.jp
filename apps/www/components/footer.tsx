@@ -8,6 +8,7 @@ export function Footer() {
         <nav className="flex gap-5">
           <a href={site.docUrl} className="hover:text-foreground">ドキュメント</a>
           <a href={site.toolUrl} className="hover:text-foreground">ツール</a>
+          <a href={site.githubUrl} className="hover:text-foreground">GitHub</a>
         </nav>
       </div>
     </footer>

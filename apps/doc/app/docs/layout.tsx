@@ -4,7 +4,11 @@ import { source } from '@/lib/source';
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <DocsLayout tree={source.pageTree} nav={{ title: 'Sehub Docs' }}>
+    <DocsLayout
+      tree={source.pageTree}
+      nav={{ title: 'Sehub Docs' }}
+      githubUrl="https://github.com/sehub-jp/sehub.jp"
+    >
       {children}
     </DocsLayout>
   );
