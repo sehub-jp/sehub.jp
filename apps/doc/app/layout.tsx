@@ -10,7 +10,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     <html lang="ja" suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
         <RootProvider>{children}</RootProvider>
-        <Analytics />
+        <Analytics gtmId="GTM-WK2WGZP2" />
       </body>
     </html>
   );

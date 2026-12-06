@@ -1,6 +1,6 @@
 import { GoogleTagManager } from "@next/third-parties/google";
 
-/** www / doc 共通の GTM コンテナ。公開 ID なのでコードに置いてよい。 */
+/** www の GTM コンテナ(既定値)。tool と doc は gtmId で専用コンテナを渡す。公開 ID なのでコードに置いてよい。 */
 const DEFAULT_GTM_ID = "GTM-P6FMPMTM";
 
 /**
