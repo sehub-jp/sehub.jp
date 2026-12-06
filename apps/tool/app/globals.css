@@ -1,3 +1,5 @@
+/* Tailwind preflight (base) must not override the ui-sdk theme; utilities still win. */
+@layer theme, base, ui-sdk, components, utilities;
 @import "@sehub/ui/styles.css";
 @import "tailwindcss";
 
