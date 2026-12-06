@@ -1,10 +1,12 @@
 import Link from 'next/link';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { source } from '@/lib/source';
 
 export default function Home() {
   const pages = source.getPages();
 
   return (
+    <>
     <div className="mx-auto w-full max-w-5xl flex-1 px-6">
       <section className="pt-20 pb-14 sm:pt-28">
         <p className="mb-5 inline-block border border-fd-border px-2.5 py-1 font-mono text-xs text-fd-muted-foreground">
@@ -48,5 +50,12 @@ export default function Home() {
         </ul>
       </section>
     </div>
+    <footer className="mt-16 border-t border-fd-border">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-8 text-sm text-fd-muted-foreground">
+        <span>© Sehub</span>
+        <ThemeToggle />
+      </div>
+    </footer>
+    </>
   );
 }
