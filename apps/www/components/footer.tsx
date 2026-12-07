@@ -6,8 +6,10 @@ export function Footer() {
   return (
     <footer className="mt-16 border-t border-border">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-8 text-sm text-muted-foreground">
-        <div className="flex items-center gap-5">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <span>© {site.name}</span>
+          <a href="/privacy" className="hover:text-foreground">プライバシーポリシー</a>
+          <a href="/terms" className="hover:text-foreground">利用規約</a>
           <ReportBugLink />
         </div>
         <ThemeToggle />
