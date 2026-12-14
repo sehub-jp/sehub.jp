@@ -7,14 +7,14 @@ const variants = {
   ui: {
     footer: "border-t border-border",
     inner: "text-muted-foreground",
-    link: "hover:text-foreground",
+    link: "text-muted-foreground hover:text-foreground",
     bug: undefined,
   },
   // Fumadocs のトークン(doc)。ui-sdk のスタイルを読み込まないので、ボタンの見た目も自前で指定する。
   fumadocs: {
     footer: "border-t border-fd-border",
     inner: "text-fd-muted-foreground",
-    link: "hover:text-fd-foreground",
+    link: "text-fd-muted-foreground hover:text-fd-foreground",
     bug: "inline-flex h-8 items-center bg-fd-foreground px-3 text-fd-background transition-opacity hover:opacity-85",
   },
 } as const;
