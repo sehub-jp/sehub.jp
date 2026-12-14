@@ -1,4 +1,5 @@
-import { ReportBugLink } from "@sehub/ui/report-bug-link";
+import { mainUrl } from "@sehub/auth/urls";
+import { SiteFooter } from "@sehub/ui/site-footer";
 import { ThemeToggle } from "@sehub/ui/theme-toggle";
 import { Header } from "@/components/header";
 import { ToolBrowser } from "@/components/tool-browser";
@@ -20,15 +21,12 @@ export default function Home() {
         </section>
         <ToolBrowser />
       </main>
-      <footer className="mt-24 border-t border-border">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-8 text-sm text-muted-foreground">
-          <div className="flex items-center gap-5">
-            <span>© Sehub</span>
-            <ReportBugLink />
-          </div>
-          <ThemeToggle />
-        </div>
-      </footer>
+      <SiteFooter
+        className="mt-24"
+        copyright="sehub.jp"
+        mainUrl={mainUrl}
+        themeToggle={<ThemeToggle />}
+      />
     </>
   );
 }

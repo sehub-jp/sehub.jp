@@ -12,7 +12,8 @@
     "./theme-toggle": "./src/theme-toggle.tsx",
     "./site-preferences": "./src/site-preferences.tsx",
     "./analytics": "./src/analytics.tsx",
-    "./report-bug-link": "./src/report-bug-link.tsx"
+    "./report-bug-link": "./src/report-bug-link.tsx",
+    "./site-footer": "./src/site-footer.tsx"
   },
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.24",
