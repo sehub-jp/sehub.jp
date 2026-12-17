@@ -25,6 +25,7 @@ export const baseOptions: BaseLayoutProps = {
     { text: 'ドキュメント', url: '/docs', active: 'nested-url' },
     { text: 'ホーム', url: 'https://sehub.jp', external: true },
     { text: 'ツール', url: 'https://tool.sehub.jp', external: true },
+    { text: '企業', url: 'https://sehub.jp/companies', external: true },
     authLink,
   ],
 };

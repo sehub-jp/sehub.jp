@@ -14,6 +14,7 @@ export function Header() {
         <nav className="flex items-center gap-5 text-sm text-muted-foreground">
           <a href={site.docUrl} className="hover:text-foreground">ドキュメント</a>
           <a href={site.toolUrl} className="hover:text-foreground">ツール</a>
+          <a href="/companies" className="hover:text-foreground">企業</a>
           <AuthButton className="hover:text-foreground" />
           <GitHubLink href={site.githubUrl} />
         </nav>

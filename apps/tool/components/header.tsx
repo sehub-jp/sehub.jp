@@ -12,6 +12,7 @@ export function Header() {
         <nav className="flex items-center gap-5 text-sm text-muted-foreground">
           <a href="https://sehub.jp" className="hover:text-foreground">ホーム</a>
           <a href="https://doc.sehub.jp" className="hover:text-foreground">ドキュメント</a>
+          <a href="https://sehub.jp/companies" className="hover:text-foreground">企業</a>
           <AuthButton className="hover:text-foreground" />
           <GitHubLink href="https://github.com/sehub-jp/sehub.jp" />
         </nav>
