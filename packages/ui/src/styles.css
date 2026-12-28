@@ -1,0 +1,15 @@
+/* ui-sdk の既定テーマ(@ui-sdk/core に同梱)。 */
+@import "@ui-sdk/core/layer.css";
+@import "@ui-sdk/core/web.css";
+
+/* ライト / ダーク / システムのどれでも、`light-dark()` のトークンが切り替わるようにする。 */
+:root,
+[data-color-scheme="system"] {
+  color-scheme: light dark;
+}
+[data-color-scheme="light"] {
+  color-scheme: light;
+}
+[data-color-scheme="dark"] {
+  color-scheme: dark;
+}

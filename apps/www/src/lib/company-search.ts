@@ -1,0 +1,28 @@
+import { cacheLife } from "next/cache";
+import { secondsUntilNextRefresh } from "@sehub/nta/schedule";
+import { searchCompanies, type CompanySearch } from "@sehub/nta/search";
+
+export type CompanySearchResult =
+  | { status: "found"; data: CompanySearch }
+  | { status: "not_found" }
+  | { status: "invalid_format" }
+  | { status: "error"; reason: string };
+
+/**
+ * 企業検索(国税庁 Web-API)。結果は「次に国税庁が更新する時刻」までキャッシュする
+ * (法人番号は平日の 11 時と 16 時ごろに更新される)。同じ ID で短時間に大量にアクセスすると、
+ * 国税庁に ID を止められるので、問い合わせはできるだけ減らす。
+ * 失敗はすぐ再試行できるよう、ほぼキャッシュしない。
+ */
+export async function searchCompaniesCached(query: string): Promise<CompanySearchResult> {
+  "use cache";
+  const result = await searchCompanies(query);
+  if (result.status === "error") {
+    cacheLife({ stale: 0, revalidate: 5, expire: 60 });
+  } else {
+    const untilRefresh = secondsUntilNextRefresh();
+    // expire は revalidate より長くする。更新後も、次のアクセスまでは古い結果を出して裏で取り直す。
+    cacheLife({ stale: 300, revalidate: untilRefresh, expire: untilRefresh + 24 * 3600 });
+  }
+  return result;
+}

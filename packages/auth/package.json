@@ -1,0 +1,17 @@
+{
+  "name": "@sehub/auth",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./client": "./src/client.ts",
+    "./urls": "./src/urls.ts"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  }
+}
