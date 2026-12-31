@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isInvoiceActive, parseCorporationCsv, parseCsv, parseInvoiceJson } from "./parse.ts";
+import { isInvoiceActive, parseCorporationCsv, parseCorporationHistoryCsv, parseCsv, parseInvoiceJson } from "./parse.ts";
 
 const header = "2017-05-10,1,1,1\n";
 const row =
@@ -61,4 +61,20 @@ test("有効性の判定", () => {
   assert.equal(isInvoiceActive(ok, "2023-09-30"), false); // 登録前
   assert.equal(isInvoiceActive(parseInvoiceJson(issuer({ expireDate: "2025-03-31" }))!, "2026-12-29"), false);
   assert.equal(isInvoiceActive(parseInvoiceJson(issuer({ disposalDate: "2025-03-31" }))!, "2026-12-29"), false);
+});
+
+test("履歴: 新しい順に並べ、削除(99)は除く", () => {
+  const csv =
+    "2026-12-28,4,1,1\n" +
+    '1,1180301018771,01,1,2018-04-23,2015-10-05,"トヨタ自動車株式会社",,301,"愛知県","豊田市","トヨタ町１番地",,23,211,4710826,,,,,,,2015-10-05,0,,,,,"トヨタジドウシャ",0\n' +
+    '3,1180301018771,71,0,2019-04-23,2019-04-10,"トヨタ自動車株式会社",,301,"愛知県","豊田市","トヨタ町１番地",,23,211,4710826,,,,,,"平成３１年４月１日合併",2015-10-05,1,,,,,"トヨタジドウシャ",0\n' +
+    "4,1180301018771,99,,2020-01-01\n";
+  const h = parseCorporationHistoryCsv(csv);
+  assert.equal(h.length, 2);
+  assert.equal(h[0].process, "71");
+  assert.equal(h[0].latest, true);
+  assert.equal(h[0].changeCause, "平成３１年４月１日合併");
+  assert.equal(h[1].process, "01");
+  assert.equal(h[1].corrected, true);
+  assert.equal(h[1].changeCause, null);
 });

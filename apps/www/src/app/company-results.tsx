@@ -1,8 +1,9 @@
 import type { CompanyHit, InvoiceIssuer } from "@sehub/nta/search";
 import { corporationKindLabel } from "@sehub/nta/search";
+import Link from "next/link";
 import { searchCompaniesCached } from "@/lib/company-search";
 
-const errorMessages: Record<string, string> = {
+export const errorMessages: Record<string, string> = {
   too_many: "該当する法人が多すぎます。会社名をもう少し具体的にしてください。",
   rate_limited: "アクセスが集中しています。しばらくしてからもう一度お試しください。",
   no_app_id: "検索の設定が済んでいません。",
@@ -37,7 +38,7 @@ export async function CompanyResults({ query }: { query: string }) {
       <ul className="mt-3 divide-y divide-border rounded-(--ui-radius) border border-border">
         {items.map((hit) => (
           <li key={hit.corporation.corporateNumber}>
-            <CompanyRow hit={hit} />
+            <CompanyRow hit={hit} query={query} />
           </li>
         ))}
       </ul>
@@ -46,7 +47,7 @@ export async function CompanyResults({ query }: { query: string }) {
 }
 
 /** 法人番号を持たない事業者(個人事業主など)。インボイスの公表情報だけを出す。 */
-function InvoiceOnlyResult({ issuer, active }: { issuer: InvoiceIssuer; active: boolean }) {
+export function InvoiceOnlyResult({ issuer, active }: { issuer: InvoiceIssuer; active: boolean }) {
   const kind = issuer.personKind === "individual" ? "個人事業者" : issuer.personKind === "corporation" ? "法人等" : "事業者";
   return (
     <section aria-label="検索結果" className="mt-8">
@@ -76,12 +77,23 @@ function InvoiceOnlyResult({ issuer, active }: { issuer: InvoiceIssuer; active: 
   );
 }
 
-function CompanyRow({ hit: { corporation: c, invoice } }: { hit: CompanyHit }) {
-  const address = `〒${c.postCode.replace(/^(\d{3})(\d{4})$/, "$1-$2")} ${c.prefecture}${c.city}${c.street}`;
+export function formatAddress(c: CompanyHit["corporation"]): string {
+  return `〒${c.postCode.replace(/^(\d{3})(\d{4})$/, "$1-$2")} ${c.prefecture}${c.city}${c.street}`;
+}
+
+function CompanyRow({ hit: { corporation: c, invoice }, query }: { hit: CompanyHit; query: string }) {
+  const address = formatAddress(c);
   return (
     <div className="flex flex-col gap-2 p-4 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0">
-        <h3 className="font-medium break-words">{c.name}</h3>
+        <h3 className="font-medium break-words">
+          <Link
+            href={`/company/${c.corporateNumber}?q=${encodeURIComponent(query)}`}
+            className="underline-offset-4 hover:underline"
+          >
+            {c.name}
+          </Link>
+        </h3>
         {c.furigana && <p className="text-xs text-muted-foreground">{c.furigana}</p>}
         <p className="mt-1 text-sm text-muted-foreground break-words">{address}</p>
         <p className="mt-1 font-mono text-xs text-muted-foreground">
@@ -96,7 +108,7 @@ function CompanyRow({ hit: { corporation: c, invoice } }: { hit: CompanyHit }) {
   );
 }
 
-function InvoiceBadge({ invoice, closed }: { invoice: CompanyHit["invoice"]; closed: boolean }) {
+export function InvoiceBadge({ invoice, closed }: { invoice: CompanyHit["invoice"]; closed: boolean }) {
   if (closed) return null;
   switch (invoice.status) {
     case "registered":
@@ -126,10 +138,10 @@ const tones = {
   muted: "bg-muted text-muted-foreground",
 } as const;
 
-function Badge({ tone, children }: { tone: keyof typeof tones; children: React.ReactNode }) {
+export function Badge({ tone, children }: { tone: keyof typeof tones; children: React.ReactNode }) {
   return <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${tones[tone]}`}>{children}</span>;
 }
 
-function Notice({ children }: { children: React.ReactNode }) {
+export function Notice({ children }: { children: React.ReactNode }) {
   return <p className="mt-8 rounded-(--ui-radius) border border-border p-4 text-sm text-muted-foreground">{children}</p>;
 }

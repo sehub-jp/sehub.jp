@@ -10,7 +10,8 @@
     "./site-footer": "./src/site-footer.tsx",
     "./site-preferences": "./src/site-preferences.tsx",
     "./theme-toggle": "./src/theme-toggle.tsx",
-    "./search-form": "./src/search-form.tsx"
+    "./search-form": "./src/search-form.tsx",
+    "./timeline": "./src/timeline.tsx"
   },
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.24",

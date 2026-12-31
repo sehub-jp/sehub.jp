@@ -105,6 +105,52 @@ export type CorporationList = {
   items: Corporation[];
 };
 
+/** 法人番号の履歴の 1 行(ある時点の名称・所在地と、何が変わったか)。 */
+export type CorporationHistoryEntry = {
+  /** 処理区分: 01 新規 / 11 名称変更 / 12 国内所在地変更 / 13 国外所在地変更 / 21 閉鎖 / 22 復活 / 71 吸収合併 / 72 吸収合併無効 / 81 商号抹消 */
+  process: string;
+  /** 訂正データか(誤りを直した行) */
+  corrected: boolean;
+  /** 変更年月日 */
+  changeDate: string;
+  /** 国税庁が更新した年月日 */
+  updateDate: string;
+  name: string;
+  prefecture: string;
+  city: string;
+  street: string;
+  postCode: string;
+  closeDate: string | null;
+  /** 変更事由の詳細(合併の内容など) */
+  changeCause: string | null;
+  /** 現在の情報の行か */
+  latest: boolean;
+};
+
+/**
+ * 法人番号 API を history=1 で呼んだ応答を、新しい順の履歴にする。
+ * 処理区分 99(削除)の行は中身が空なので除く。
+ */
+export function parseCorporationHistoryCsv(text: string): CorporationHistoryEntry[] {
+  const rows = parseCsv(text).slice(1).filter((r) => r.length >= 24 && r[2] !== "99");
+  return rows
+    .map((r) => ({
+      process: r[2],
+      corrected: r[3] === "1",
+      updateDate: r[4],
+      changeDate: r[5],
+      name: r[6],
+      prefecture: r[9],
+      city: r[10],
+      street: r[11],
+      postCode: r[15],
+      closeDate: empty(r[18]),
+      changeCause: empty(r[21]),
+      latest: r[23] === "1",
+    }))
+    .sort((a, b) => b.changeDate.localeCompare(a.changeDate) || b.updateDate.localeCompare(a.updateDate));
+}
+
 /** 法人名検索などの複数行の応答を解析する。 */
 export function parseCorporationListCsv(text: string): CorporationList {
   const rows = parseCsv(text);

@@ -24,7 +24,7 @@ export type InvoiceFlag =
   /** 確認できなかった(通信エラーなど)。「登録なし」とは区別する */
   | { status: "unknown" };
 
-export type { InvoiceIssuer } from "./parse.ts";
+export type { CorporationHistoryEntry, InvoiceIssuer } from "./parse.ts";
 
 export type CompanyHit = { corporation: Corporation; invoice: InvoiceFlag };
 
@@ -177,4 +177,21 @@ const KIND_LABELS: Record<string, string> = {
 /** 法人種別コードの表示名。 */
 export function corporationKindLabel(kind: string): string {
   return KIND_LABELS[kind] ?? "その他";
+}
+
+const PROCESS_LABELS: Record<string, string> = {
+  "01": "新規指定",
+  "11": "商号又は名称の変更",
+  "12": "国内所在地の変更",
+  "13": "国外所在地の変更",
+  "21": "登記記録の閉鎖等",
+  "22": "登記記録の復活等",
+  "71": "吸収合併",
+  "72": "吸収合併の無効",
+  "81": "商号の登記の抹消",
+};
+
+/** 履歴の処理区分コードの表示名。 */
+export function corporationProcessLabel(process: string): string {
+  return PROCESS_LABELS[process] ?? "変更";
 }

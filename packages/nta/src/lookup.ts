@@ -3,15 +3,17 @@
 import { isValidCorporateNumber, isValidInvoiceNumberFormat, normalizeNumber } from "./number.ts";
 import {
   parseCorporationCsv,
+  parseCorporationHistoryCsv,
   parseCorporationListCsv,
   parseInvoiceJson,
   parseInvoiceListJson,
   type Corporation,
+  type CorporationHistoryEntry,
   type CorporationList,
   type InvoiceIssuer,
 } from "./parse.ts";
 
-export type { Corporation, CorporationList, InvoiceIssuer } from "./parse.ts";
+export type { Corporation, CorporationHistoryEntry, CorporationList, InvoiceIssuer } from "./parse.ts";
 
 export type LookupResult<T> =
   | { status: "found"; data: T }
@@ -57,6 +59,23 @@ export async function lookupCorporation(
   if (!corp) return { status: "not_found" };
   if (corp.corporateNumber !== number) return { status: "error", reason: "bad_response" };
   return { status: "found", data: corp };
+}
+
+/** 法人番号から、名称・所在地などの変更履歴を新しい順に取得する。 */
+export async function lookupCorporationHistory(
+  corporateNumber: string,
+  opts: Options = {},
+): Promise<LookupResult<CorporationHistoryEntry[]>> {
+  const number = normalizeNumber(corporateNumber);
+  if (!isValidCorporateNumber(number)) return { status: "invalid_format" };
+  const id = opts.appId ?? process.env.NTA_APP_ID;
+  if (!id) return { status: "error", reason: "no_app_id" };
+
+  const res = await get(`${CORPORATION_API}?id=${encodeURIComponent(id)}&number=${number}&type=02&history=1`, opts);
+  if (!res) return { status: "error", reason: "unavailable" };
+  if (!res.ok) return errorFromStatus(res.status);
+  const entries = parseCorporationHistoryCsv(await res.text());
+  return entries.length === 0 ? { status: "not_found" } : { status: "found", data: entries };
 }
 
 /** インボイス登録番号(T+13桁)から適格請求書発行事業者の公表情報を取得する。未登録は not_found。 */

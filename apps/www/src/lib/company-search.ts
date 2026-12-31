@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache";
 import { secondsUntilNextRefresh } from "@sehub/nta/schedule";
+import { lookupCorporationHistory, type CorporationHistoryEntry } from "@sehub/nta/lookup";
 import { searchCompanies, type CompanySearch } from "@sehub/nta/search";
 
 export type CompanySearchResult =
@@ -25,4 +26,21 @@ export async function searchCompaniesCached(query: string): Promise<CompanySearc
     cacheLife({ stale: 300, revalidate: untilRefresh, expire: untilRefresh + 24 * 3600 });
   }
   return result;
+}
+
+export type CompanyHistoryResult =
+  | { status: "found"; entries: CorporationHistoryEntry[] }
+  | { status: "unavailable" };
+
+/** 法人の変更履歴。キャッシュの考え方は検索と同じ。取得できなくても詳細ページ自体は出せるよう、理由は持たない。 */
+export async function companyHistoryCached(corporateNumber: string): Promise<CompanyHistoryResult> {
+  "use cache";
+  const result = await lookupCorporationHistory(corporateNumber);
+  if (result.status !== "found") {
+    cacheLife({ stale: 0, revalidate: 5, expire: 60 });
+    return { status: "unavailable" };
+  }
+  const untilRefresh = secondsUntilNextRefresh();
+  cacheLife({ stale: 300, revalidate: untilRefresh, expire: untilRefresh + 24 * 3600 });
+  return { status: "found", entries: result.data };
 }

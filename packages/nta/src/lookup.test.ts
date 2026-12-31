@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { lookupCorporation, lookupInvoiceIssuer } from "./lookup.ts";
+import { lookupCorporation, lookupCorporationHistory, lookupInvoiceIssuer } from "./lookup.ts";
 
 const fakeFetch =
   (status: number, body: string, seen?: string[]): typeof fetch =>
@@ -53,4 +53,19 @@ test("未登録は not_found、別番号の応答は bad_response", async () => 
   const other = JSON.stringify({ announcement: [{ registratedNumber: "T9999999999999", latest: "1" }] });
   const r = await lookupInvoiceIssuer("T1180301018771", { appId: "x", fetch: fakeFetch(200, other) });
   assert.deepEqual(r, { status: "error", reason: "bad_response" });
+});
+
+test("履歴: history=1 で問い合わせ、形式が不正なら出ない", async () => {
+  const seen: string[] = [];
+  const csv =
+    "2026-12-28,1,1,1\n" +
+    '1,1180301018771,01,0,2018-04-23,2015-10-05,"トヨタ自動車株式会社",,301,"愛知県","豊田市","トヨタ町１番地",,23,211,4710826,,,,,,,2015-10-05,1,,,,,"トヨタジドウシャ",0\n';
+  const ok = await lookupCorporationHistory("1180301018771", { appId: "x", fetch: fakeFetch(200, csv, seen) });
+  assert.equal(ok.status, "found");
+  assert.match(seen[0], /history=1/);
+  const bad = await lookupCorporationHistory("1180301018772", { appId: "x", fetch: fakeFetch(200, csv, seen) });
+  assert.equal(bad.status, "invalid_format");
+  assert.equal(seen.length, 1);
+  const none = await lookupCorporationHistory("1180301018771", { appId: "x", fetch: fakeFetch(200, "2026-12-28,0,1,1\n") });
+  assert.equal(none.status, "not_found");
 });
