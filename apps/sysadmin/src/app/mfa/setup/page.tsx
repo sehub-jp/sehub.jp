@@ -4,14 +4,14 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { SignOutForm } from "../../sign-out-form";
 import { getSessionState } from "@/lib/session";
-import { SetupFlow } from "./setup-flow";
+import { PasskeyEnroll } from "../passkey-enroll";
 
-export const metadata: Metadata = { title: "認証アプリの登録" };
+export const metadata: Metadata = { title: "パスキーの登録" };
 
 export default function MfaSetupPage() {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-6 py-16">
-      <h1 className="text-2xl font-semibold">認証アプリの登録</h1>
+      <h1 className="text-2xl font-semibold">パスキーの登録</h1>
       <Suspense fallback={null}>
         <Body />
       </Suspense>
@@ -28,10 +28,10 @@ async function Body() {
     <>
       <p className="mt-2 mb-8 text-sm text-muted-foreground">
         {s.state === "ok"
-          ? "予備の端末を追加します。端末をなくしたときのために、2 台に登録しておくことをおすすめします。"
-          : "運営者のログインには、認証アプリのコードが必要です。最初に 1 回だけ登録します。"}
+          ? "予備のパスキーを追加します。端末をなくしたときのために、2 つ以上登録しておくことをおすすめします。"
+          : "運営者のログインには、パスキーが必要です。最初に登録します。"}
       </p>
-      <SetupFlow />
+      <PasskeyEnroll />
       <div className="mt-8">
         {s.state === "ok" ? (
           <Link href="/" className="text-sm text-muted-foreground underline underline-offset-4">

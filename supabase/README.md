@@ -63,7 +63,7 @@ pnpm exec supabase db push                       # 適用する
 1. Supabase で本番のプロジェクトを作る(リージョンは東京)。
 2. 上の手順で移行を適用する。
 3. **認証の設定は、コンソールで手で行う。** `config.jsonc` はローカル専用で、移行には含まれない。
-   - 二段階認証(TOTP)を有効にする。本番のプランで使えるか、復旧コード(recovery codes)を使うかを確認する(未確認)。
+   - パスキー(MFA の WebAuthn)を有効にし、`rp_id` を sysadmin のホスト名、`rp_origins` を sysadmin の URL にする。本番のプランで使えるかは未確認。TOTP は無効のままにする。
    - サイトの URL と、許可するリダイレクト先を設定する。
    - 登録時のメール確認を有効にする。
    - 自前のメール送信(SMTP)を設定する(内蔵のメールは送れる数が少ない)。
@@ -80,6 +80,6 @@ pnpm exec supabase db push                       # 適用する
       insert into public.platform_admins (user_id, note)
       select id, 'owner' from auth.users where email = 'あなたのメールアドレス';
       ```
-   3. sysadmin にログインして、認証アプリを 2 台登録する。
-   - 認証アプリの端末をなくしたとき: SQL エディタで `delete from auth.mfa_factors where user_id = (select id from auth.users where email = '…');` を流し、ログインし直して登録し直す。
+   3. sysadmin にログインして、パスキーを 2 つ登録する(例: Mac と YubiKey)。
+   - パスキーをなくしたとき(2 つ目も使えないとき): SQL エディタで `delete from auth.mfa_factors where user_id = (select id from auth.users where email = '…');` を流し、ログインし直して登録し直す。
 6. sysadmin に IP 制限をかける(Vercel のファイアウォールか、手前に Cloudflare Access を置く)。アプリのコードでは守らない。

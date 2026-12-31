@@ -11,7 +11,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-6 py-16">
       <h1 className="text-2xl font-semibold">運営者ログイン</h1>
-      <p className="mt-2 mb-8 text-sm text-muted-foreground">運営者として登録されたアカウントだけが入れます。ログインのあと、認証アプリのコードが必要です。</p>
+      <p className="mt-2 mb-8 text-sm text-muted-foreground">運営者として登録されたアカウントだけが入れます。ログインのあと、パスキーでの確認が必要です。</p>
       <Suspense fallback={null}>
         <Body searchParams={searchParams} />
       </Suspense>

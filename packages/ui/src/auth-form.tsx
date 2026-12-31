@@ -100,6 +100,27 @@ export function SubmitButton({ children, variant = "solid" }: { children: ReactN
   );
 }
 
+/** フォームの外から押すボタン(パスキーのように、ブラウザの処理を挟むもの)。 */
+export function ActionButton({
+  children,
+  onClick,
+  pending,
+  type = "button",
+  variant = "solid",
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  type?: "button" | "submit";
+  pending?: boolean;
+  variant?: "solid" | "plain";
+}) {
+  return (
+    <Button type={type} data-variant={variant === "solid" ? "solid" : undefined} disabled={pending} onClick={onClick}>
+      {pending ? "処理中…" : children}
+    </Button>
+  );
+}
+
 /** フォームの上に出す失敗の知らせ。 */
 export function FormError({ children }: { children?: ReactNode }) {
   if (!children) return null;

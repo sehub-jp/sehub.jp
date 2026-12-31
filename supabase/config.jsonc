@@ -221,11 +221,12 @@
     // },
 
     // Configure WebAuthn relying party settings (required when passkey is enabled).
-    // "webauthn": {
-    //   "rp_display_name": "Supabase",
-    //   "rp_id": "localhost",
-    //   "rp_origins": ["http://127.0.0.1:3000"]
-    // },
+    // sysadmin のパスキーは、sysadmin のホストにだけ結びつける(ローカルは localhost:3002)。
+    "webauthn": {
+      "rp_display_name": "SeHub.JP 運営管理",
+      "rp_id": "localhost",
+      "rp_origins": ["http://localhost:3002"]
+    },
 
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
@@ -355,10 +356,10 @@
       "max_enrolled_factors": 10,
 
       // Control MFA via App Authenticator (TOTP)
-      // sysadmin のログインに必須(運営者は TOTP で aal2 にならないと何も見られない)。
+      // sysadmin の二段階目はパスキーだけ。TOTP は使わない。
       "totp": {
-        "enroll_enabled": true,
-        "verify_enabled": true
+        "enroll_enabled": false,
+        "verify_enabled": false
       },
 
       // Configure MFA via Phone Messaging
@@ -371,10 +372,11 @@
       },
 
       // Configure MFA via WebAuthn
-      // "web_authn": {
-      //   "enroll_enabled": true,
-      //   "verify_enabled": true
-      // },
+      // sysadmin の二段階目(必須)。DB の is_platform_admin() が、JWT の amr に webauthn を求める。
+      "web_authn": {
+        "enroll_enabled": true,
+        "verify_enabled": true
+      },
 
       // Configure MFA via Recovery Codes
       // Users need another verified factor, such as TOTP, before generating codes.

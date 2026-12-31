@@ -42,8 +42,8 @@ UI 文言・コミットメッセージは日本語。pnpm モノレポ(Node >= 
 ## 決めてあること(sysadmin のログイン)
 
 - sysadmin は www / admin とは**別のログイン**にする。Supabase のユーザーは同じだが、sysadmin 専用のログイン画面(sysadmin 自身)を持ち、セッション cookie は `domain` を付けず sysadmin のホストだけに限る(別名にする)。他のサイトで XSS が出ても sysadmin のセッションに届かないようにするため。ログインはサーバー側(Server Action)で行う。
-- 二段階認証(TOTP)を必須にする。セッションが `aal2` になるまで、認証用の画面以外は何も見せない。TOTP は 2 台に登録しておく。端末をなくしたら、データベースで MFA の因子を SQL で消して登録し直す(運営者が自分で行う)。
-- 運営者かどうかの判定は DB の `is_platform_admin()`(`platform_admins` に載っていて、かつ JWT の `aal` が `aal2`)。`user_metadata` は使わない。運営者の追加・削除は `platform_admin_add` / `platform_admin_remove`(運営者だけが呼べる)。最初の 1 人だけは SQL で手で入れる。画面に「運営者にする」入口は作らない。
+- 二段階目は**パスキー(WebAuthn)だけ**で必須。TOTP は使わない。セッションが `aal2` になるまで、認証用の画面以外は何も見せない。パスキーは 2 つ以上登録しておく。全部なくしたら、データベースで MFA の因子を SQL で消して登録し直す(運営者が自分で行う)。
+- 運営者かどうかの判定は DB の `is_platform_admin()`(`platform_admins` に載っていて、かつ JWT の `aal` が `aal2` で、`amr` に `mfa/webauthn` を含む)。`user_metadata` は使わない。運営者の追加・削除は `platform_admin_add` / `platform_admin_remove`(運営者だけが呼べる)。最初の 1 人だけは SQL で手で入れる。画面に「運営者にする」入口は作らない。
 - 運営者の操作は `audit_log` に残す(`platform_audit()`)。追記のみで、更新・削除はできない。
 - sysadmin にはデプロイ側で IP 制限をかける(ホスティングの設定。アプリのコードでは守らない)。運営者は今は 1 人で、将来増える可能性がある。
 - 金額(単価・請求)は会社の owner / admin だけが見られる。一般の所属員(技術者)には見せない。権限は DB の RLS で守る。
