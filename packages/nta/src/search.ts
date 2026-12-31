@@ -24,7 +24,7 @@ export type InvoiceFlag =
   /** 確認できなかった(通信エラーなど)。「登録なし」とは区別する */
   | { status: "unknown" };
 
-export type { CorporationHistoryEntry, InvoiceIssuer } from "./parse.ts";
+export type { CorporationHistoryEntry, InvoiceHistoryEntry, InvoiceIssuer } from "./parse.ts";
 
 export type CompanyHit = { corporation: Corporation; invoice: InvoiceFlag };
 
@@ -194,4 +194,28 @@ const PROCESS_LABELS: Record<string, string> = {
 /** 履歴の処理区分コードの表示名。 */
 export function corporationProcessLabel(process: string): string {
   return PROCESS_LABELS[process] ?? "変更";
+}
+
+const INVOICE_PROCESS_LABELS: Record<string, string> = {
+  "01": "登録",
+  "02": "公表内容の変更",
+  "03": "登録の失効",
+  "04": "登録の取消",
+};
+
+/** インボイス履歴の処理区分コードの表示名。 */
+export function invoiceProcessLabel(process: string): string {
+  return INVOICE_PROCESS_LABELS[process] ?? "変更";
+}
+
+const CLOSE_CAUSE_LABELS: Record<string, string> = {
+  "01": "清算の結了等",
+  "11": "合併による解散等",
+  "21": "登記官による閉鎖",
+  "31": "その他の清算の結了等",
+};
+
+/** 登記記録の閉鎖等の事由コードの表示名。未知のコードは null。 */
+export function closeCauseLabel(code: string | null): string | null {
+  return code ? (CLOSE_CAUSE_LABELS[code] ?? null) : null;
 }

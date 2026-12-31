@@ -77,8 +77,12 @@ export function InvoiceOnlyResult({ issuer, active }: { issuer: InvoiceIssuer; a
   );
 }
 
+/** 国内の所在地(〒付き)。国内の所在地がなく国外所在地だけの法人は、国外所在地。 */
 export function formatAddress(c: CompanyHit["corporation"]): string {
-  return `〒${c.postCode.replace(/^(\d{3})(\d{4})$/, "$1-$2")} ${c.prefecture}${c.city}${c.street}`;
+  const domestic = `${c.prefecture}${c.city}${c.street}`;
+  if (!domestic) return c.outsideAddress ?? "";
+  const post = c.postCode.replace(/^(\d{3})(\d{4})$/, "$1-$2");
+  return post ? `〒${post} ${domestic}` : domestic;
 }
 
 function CompanyRow({ hit: { corporation: c, invoice }, query }: { hit: CompanyHit; query: string }) {

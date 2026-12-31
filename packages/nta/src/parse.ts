@@ -15,6 +15,10 @@ export type Corporation = {
   closeCause: string | null;
   assignmentDate: string;
   furigana: string;
+  /** 国外所在地(外国会社など)。国内の営業所の住所とは別。 */
+  outsideAddress: string | null;
+  /** 合併などで事業を承継した、存続する法人の法人番号 */
+  successor: string | null;
 };
 
 export type InvoiceIssuer = {
@@ -83,6 +87,8 @@ function rowToCorporation(r: string[]): Corporation {
     closeCause: empty(r[19]),
     assignmentDate: r[22],
     furigana: r[28] ?? "",
+    outsideAddress: empty(r[16]),
+    successor: empty(r[20]),
   };
 }
 
@@ -105,8 +111,15 @@ export type CorporationList = {
   items: Corporation[];
 };
 
+export type CorporationHistory = {
+  /** 国税庁のデータの最終更新日(YYYY-MM-DD)。応答の先頭行にある。 */
+  lastUpdate: string | null;
+  entries: CorporationHistoryEntry[];
+};
+
 /** 法人番号の履歴の 1 行(ある時点の名称・所在地と、何が変わったか)。 */
 export type CorporationHistoryEntry = {
+  corporateNumber: string;
   /** 処理区分: 01 新規 / 11 名称変更 / 12 国内所在地変更 / 13 国外所在地変更 / 21 閉鎖 / 22 復活 / 71 吸収合併 / 72 吸収合併無効 / 81 商号抹消 */
   process: string;
   /** 訂正データか(誤りを直した行) */
@@ -121,6 +134,11 @@ export type CorporationHistoryEntry = {
   street: string;
   postCode: string;
   closeDate: string | null;
+  /** 閉鎖等の事由コード(01 清算の結了等 / 11 合併による解散等 / 21 登記官による閉鎖 / 31 その他) */
+  closeCause: string | null;
+  outsideAddress: string | null;
+  /** 承継先の法人番号 */
+  successor: string | null;
   /** 変更事由の詳細(合併の内容など) */
   changeCause: string | null;
   /** 現在の情報の行か */
@@ -131,10 +149,12 @@ export type CorporationHistoryEntry = {
  * 法人番号 API を history=1 で呼んだ応答を、新しい順の履歴にする。
  * 処理区分 99(削除)の行は中身が空なので除く。
  */
-export function parseCorporationHistoryCsv(text: string): CorporationHistoryEntry[] {
-  const rows = parseCsv(text).slice(1).filter((r) => r.length >= 24 && r[2] !== "99");
-  return rows
+export function parseCorporationHistoryCsv(text: string): CorporationHistory {
+  const all = parseCsv(text);
+  const rows = all.slice(1).filter((r) => r.length >= 24 && r[2] !== "99");
+  const entries = rows
     .map((r) => ({
+      corporateNumber: r[1],
       process: r[2],
       corrected: r[3] === "1",
       updateDate: r[4],
@@ -145,10 +165,14 @@ export function parseCorporationHistoryCsv(text: string): CorporationHistoryEntr
       street: r[11],
       postCode: r[15],
       closeDate: empty(r[18]),
+      closeCause: empty(r[19]),
+      outsideAddress: empty(r[16]),
+      successor: empty(r[20]),
       changeCause: empty(r[21]),
       latest: r[23] === "1",
     }))
     .sort((a, b) => b.changeDate.localeCompare(a.changeDate) || b.updateDate.localeCompare(a.updateDate));
+  return { lastUpdate: all[0]?.[0] || null, entries };
 }
 
 /** 法人名検索などの複数行の応答を解析する。 */
@@ -199,4 +223,68 @@ export function isInvoiceActive(issuer: InvoiceIssuer, today: string): boolean {
   if (issuer.disposalDate && issuer.disposalDate <= today) return false;
   if (issuer.expireDate && issuer.expireDate <= today) return false;
   return issuer.registrationDate !== "" && issuer.registrationDate <= today;
+}
+
+export type InvoiceHistory = {
+  /** 国税庁のデータの最終更新日(YYYY-MM-DD) */
+  lastUpdate: string | null;
+  entries: InvoiceHistoryEntry[];
+};
+
+/** インボイス登録の履歴の 1 行。 */
+export type InvoiceHistoryEntry = {
+  /** 登録番号(T + 13桁)。同じ履歴の中では変わらない。 */
+  registrationNumber: string;
+  /** 事業者処理区分: 01 新規 / 02 公表内容の変更 / 03 登録の失効 / 04 登録の取消 */
+  process: string;
+  corrected: boolean;
+  /** その出来事の日付。失効は失効日、取消は取消日、それ以外は国税庁の更新日。 */
+  date: string;
+  registrationDate: string;
+  disposalDate: string | null;
+  expireDate: string | null;
+  name: string;
+  address: string;
+  tradeName: string | null;
+  popularName: string | null;
+  latest: boolean;
+};
+
+/**
+ * インボイス API を history=1 で呼んだ JSON(type=21)を、新しい順の履歴にする。
+ * 処理区分 99(削除)の行は中身が空なので除く。
+ */
+export function parseInvoiceHistoryJson(body: unknown): InvoiceHistory {
+  if (typeof body !== "object" || body === null) return { lastUpdate: null, entries: [] };
+  const lastUpdate = empty((body as { lastUpdateDate?: string }).lastUpdateDate ?? "");
+  const list = (body as { announcement?: unknown }).announcement;
+  if (!Array.isArray(list)) return { lastUpdate, entries: [] };
+  const entries = (list as RawAnnouncement[])
+    .filter((a) => typeof a === "object" && a !== null && a.process !== "99")
+    .map((a) => {
+      const disposalDate = empty(a.disposalDate ?? "");
+      const expireDate = empty(a.expireDate ?? "");
+      const date =
+        (a.process === "03" ? expireDate : a.process === "04" ? disposalDate : null) ?? a.updateDate ?? "";
+      return {
+        seq: Number(a.sequenceNumber) || 0,
+        entry: {
+          registrationNumber: a.registratedNumber ?? "",
+          process: a.process ?? "",
+          corrected: a.correct === "1",
+          date,
+          registrationDate: a.registrationDate ?? "",
+          disposalDate,
+          expireDate,
+          name: a.name ?? "",
+          address: a.address || a.addressRequest || "",
+          tradeName: empty(a.tradeName ?? ""),
+          popularName: empty(a.popularName_previousName ?? ""),
+          latest: a.latest === "1",
+        } satisfies InvoiceHistoryEntry,
+      };
+    })
+    .sort((x, y) => y.entry.date.localeCompare(x.entry.date) || y.seq - x.seq)
+    .map((x) => x.entry);
+  return { lastUpdate, entries };
 }

@@ -5,15 +5,25 @@ import {
   parseCorporationCsv,
   parseCorporationHistoryCsv,
   parseCorporationListCsv,
+  parseInvoiceHistoryJson,
   parseInvoiceJson,
   parseInvoiceListJson,
   type Corporation,
-  type CorporationHistoryEntry,
+  type CorporationHistory,
   type CorporationList,
+  type InvoiceHistory,
   type InvoiceIssuer,
 } from "./parse.ts";
 
-export type { Corporation, CorporationHistoryEntry, CorporationList, InvoiceIssuer } from "./parse.ts";
+export type {
+  Corporation,
+  CorporationHistory,
+  CorporationHistoryEntry,
+  CorporationList,
+  InvoiceHistory,
+  InvoiceHistoryEntry,
+  InvoiceIssuer,
+} from "./parse.ts";
 
 export type LookupResult<T> =
   | { status: "found"; data: T }
@@ -65,7 +75,7 @@ export async function lookupCorporation(
 export async function lookupCorporationHistory(
   corporateNumber: string,
   opts: Options = {},
-): Promise<LookupResult<CorporationHistoryEntry[]>> {
+): Promise<LookupResult<CorporationHistory>> {
   const number = normalizeNumber(corporateNumber);
   if (!isValidCorporateNumber(number)) return { status: "invalid_format" };
   const id = opts.appId ?? process.env.NTA_APP_ID;
@@ -74,8 +84,8 @@ export async function lookupCorporationHistory(
   const res = await get(`${CORPORATION_API}?id=${encodeURIComponent(id)}&number=${number}&type=02&history=1`, opts);
   if (!res) return { status: "error", reason: "unavailable" };
   if (!res.ok) return errorFromStatus(res.status);
-  const entries = parseCorporationHistoryCsv(await res.text());
-  return entries.length === 0 ? { status: "not_found" } : { status: "found", data: entries };
+  const history = parseCorporationHistoryCsv(await res.text());
+  return history.entries.length === 0 ? { status: "not_found" } : { status: "found", data: history };
 }
 
 /** インボイス登録番号(T+13桁)から適格請求書発行事業者の公表情報を取得する。未登録は not_found。 */
@@ -101,6 +111,29 @@ export async function lookupInvoiceIssuer(
   if (!issuer) return { status: "not_found" };
   if (issuer.registrationNumber !== number) return { status: "error", reason: "bad_response" };
   return { status: "found", data: issuer };
+}
+
+/** インボイス登録番号から、登録・変更・失効などの履歴を新しい順に取得する。未登録は not_found。 */
+export async function lookupInvoiceHistory(
+  invoiceNumber: string,
+  opts: Options = {},
+): Promise<LookupResult<InvoiceHistory>> {
+  const number = normalizeNumber(invoiceNumber);
+  if (!isValidInvoiceNumberFormat(number)) return { status: "invalid_format" };
+  const id = opts.appId ?? process.env.NTA_APP_ID;
+  if (!id) return { status: "error", reason: "no_app_id" };
+
+  const res = await get(`${INVOICE_API}?id=${encodeURIComponent(id)}&number=${number}&type=21&history=1`, opts);
+  if (!res) return { status: "error", reason: "unavailable" };
+  if (!res.ok) return errorFromStatus(res.status);
+  let body: unknown;
+  try {
+    body = await res.json();
+  } catch {
+    return { status: "error", reason: "bad_response" };
+  }
+  const history = parseInvoiceHistoryJson(body);
+  return history.entries.length === 0 ? { status: "not_found" } : { status: "found", data: history };
 }
 
 /**
