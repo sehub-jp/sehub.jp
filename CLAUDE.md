@@ -29,7 +29,7 @@ UI 文言・コミットメッセージは日本語。pnpm モノレポ(Node >= 
 - **Next.js 16 / React 19 / Tailwind 4**。各アプリの AGENTS.md の通り、このバージョンは既知の Next.js と異なる。コードを書く前に `node_modules/next/dist/docs/` の該当ガイドを読むこと。`cacheComponents` と `partialPrefetching` を有効にしている。
 - **共有パッケージはソース直参照**(ビルドなし)。`exports` は `./src/*` を指し、各アプリの `next.config.ts` で `transpilePackages: ["@sehub/ui", "@sehub/auth"]` が必要。新しいファイルを公開するときは該当 `package.json` の `exports` に足す。
 - **スタイル**: `@sehub/ui/styles.css` が ui-sdk のテーマを読み込む。各アプリの `globals.css` で `@layer theme, base, ui-sdk, components, utilities;` の順序を宣言し、Tailwind の色を `--ui-*` トークンに対応付ける。Tailwind が共有 UI を走査するよう `@source` に `packages/ui/src` を足してある。この層の順序を崩さない。
-- **認証(Supabase)**: ログイン画面は www に置く(未実装)。admin / sysadmin は未ログインなら `loginUrl()` で www の `/login` へ送る。戻り先は `safeNext()` が自サイトのパスか `sehub.jp` 系ドメインだけに制限する(オープンリダイレクト対策)。本番ではセッション cookie を `.sehub.jp` に置いて 3 サイトで共有する(`NEXT_PUBLIC_COOKIE_DOMAIN` で上書き)。
+- **認証(Supabase)**: ログイン画面は www に置く(未実装)。admin は未ログインなら `loginUrl()` で www の `/login` へ送る。戻り先は `safeNext()` が自サイトのパスか `sehub.jp` 系ドメインだけに制限する(オープンリダイレクト対策)。本番では www と admin のセッション cookie を `.sehub.jp` に置いて共有する(`NEXT_PUBLIC_COOKIE_DOMAIN` で上書き)。**sysadmin はこれと別**(下の「sysadmin のログイン」)。
 - **環境変数**: 各アプリの `.env.example` を参照。`NEXT_PUBLIC_*` は分割代入せず `process.env.X` と直接書く(ビルド時に埋め込まれるため)。サイト間 URL は `NEXT_PUBLIC_MAIN_URL` / `NEXT_PUBLIC_ADMIN_URL` / `NEXT_PUBLIC_SYSADMIN_URL`(`@sehub/auth/urls`)。service_role キーは置かない。
 - admin と sysadmin は `robots.ts` で全面 noindex。
 
@@ -38,6 +38,14 @@ UI 文言・コミットメッセージは日本語。pnpm モノレポ(Node >= 
 - 個人事業主も法人も同じ「会社」として扱う。違いは種別、法人番号(法人のみ)、インボイス登録番号(任意)だけ。1 人が複数の会社(屋号)に属せる。
 - 会社側の権限は、利用者の役割ではなく、会社ごとの所属(owner / admin / member)で決める。
 - 運営者(sysadmin を使える人)は会社の所属とは別の概念として持つ。sysadmin は運営者だけが入れるようにする(判定は DB 側で行う。画面で隠すだけにしない)。
+
+## 決めてあること(sysadmin のログイン)
+
+- sysadmin は www / admin とは**別のログイン**にする。Supabase のユーザーは同じだが、sysadmin 専用のログイン画面(sysadmin 自身)を持ち、セッション cookie は `domain` を付けず sysadmin のホストだけに限る(別名にする)。他のサイトで XSS が出ても sysadmin のセッションに届かないようにするため。ログインはサーバー側(Server Action)で行う。
+- 二段階認証(TOTP)を必須にする。セッションが `aal2` になるまで、認証用の画面以外は何も見せない。TOTP は 2 台に登録しておく。端末をなくしたら、データベースで MFA の因子を SQL で消して登録し直す(運営者が自分で行う)。
+- 運営者かどうかの判定は DB の `is_platform_admin()`(`platform_admins` に載っていて、かつ JWT の `aal` が `aal2`)。`user_metadata` は使わない。運営者の追加・削除は `platform_admin_add` / `platform_admin_remove`(運営者だけが呼べる)。最初の 1 人だけは SQL で手で入れる。画面に「運営者にする」入口は作らない。
+- 運営者の操作は `audit_log` に残す(`platform_audit()`)。追記のみで、更新・削除はできない。
+- sysadmin にはデプロイ側で IP 制限をかける(ホスティングの設定。アプリのコードでは守らない)。運営者は今は 1 人で、将来増える可能性がある。
 - 金額(単価・請求)は会社の owner / admin だけが見られる。一般の所属員(技術者)には見せない。権限は DB の RLS で守る。
 - 書き込みは `security definer` の関数(rpc)経由に限る。法人番号・登録番号は自己申告で、国税庁との照合は無い。
 

@@ -1,0 +1,1 @@
+insert into public.platform_admins (user_id, note) select id, 'owner' from auth.users where email = 'tzz.zhao@gmail.com';
