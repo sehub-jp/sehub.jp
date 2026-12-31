@@ -6,3 +6,6 @@
 .env.keys
 .env.local
 .env.*.local
+
+# Studio の SQL エディタが自動で保存する下書き(個人のメールアドレスなどが入ることがある)
+snippets/
