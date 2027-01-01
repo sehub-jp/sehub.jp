@@ -12,7 +12,8 @@
     "./theme-toggle": "./src/theme-toggle.tsx",
     "./search-form": "./src/search-form.tsx",
     "./timeline": "./src/timeline.tsx",
-    "./auth-form": "./src/auth-form.tsx"
+    "./auth-form": "./src/auth-form.tsx",
+    "./app-shell": "./src/app-shell.tsx"
   },
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.24",

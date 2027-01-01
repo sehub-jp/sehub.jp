@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { mainUrl } from "@sehub/auth/urls";
-import { SiteFooter } from "@sehub/ui/site-footer";
-import { SiteHeader } from "@sehub/ui/site-header";
 import { SitePreferences } from "@sehub/ui/site-preferences";
+import { Shell } from "./shell";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -32,15 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <SitePreferences>
-          <SiteHeader suffix="管理画面" nav={[{ label: "ホーム", href: mainUrl }]}
-            actions={
-              <a href={`${mainUrl}/account`} className="text-muted-foreground transition-colors hover:text-foreground">
-                アカウント
-              </a>
-            }
-          />
-          {children}
-          <SiteFooter copyright="sehub.jp" />
+          <Shell>{children}</Shell>
         </SitePreferences>
       </body>
     </html>
