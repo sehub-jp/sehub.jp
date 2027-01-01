@@ -58,6 +58,11 @@ export function LoginForm({ next }: { next: string | null }) {
       <AuthForm onSubmit={password}>
         <TextField label="メールアドレス" name="email" type="email" autoComplete="username webauthn" required />
         <PasswordField label="パスワード" name="password" autoComplete="current-password" />
+        <p className="-mt-2 text-xs">
+          <Link href="/forgot-password" className="text-muted-foreground underline underline-offset-4">
+            パスワードを忘れた方
+          </Link>
+        </p>
         <FormError>{error}</FormError>
         <ActionButton type="submit" pending={pending} variant="plain">
           ログイン
