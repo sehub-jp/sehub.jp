@@ -15,7 +15,8 @@
     "react-dom": "19.3.1",
     "@sehub/ui": "workspace:*",
     "@sehub/auth": "workspace:*",
-    "lucide-react": "^1.88.0"
+    "lucide-react": "^1.88.0",
+    "@sehub/nta": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { sections } from "@/lib/sections";
-import { requireUser } from "@/lib/session";
+import { requireCompany } from "@/lib/company";
 
 export function generateStaticParams() {
   return sections.map((s) => ({ section: s.slug }));
@@ -29,8 +29,8 @@ export default async function SectionPage({ params }: PageProps<"/[section]">) {
   );
 }
 
-// ログインの確認(未ログインなら主サイトのログイン画面へ)。ページの骨組みは先に出す。
+// ログインと会社の確認(未ログインなら主サイトのログイン画面へ、会社が無ければ作成画面へ)。ページの骨組みは先に出す。
 async function Guard() {
-  await requireUser();
+  await requireCompany();
   return null;
 }

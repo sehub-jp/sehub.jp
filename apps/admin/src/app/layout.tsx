@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SitePreferences } from "@sehub/ui/site-preferences";
+import { Suspense } from "react";
+import { getCompanyContext } from "@/lib/company";
+import { CompanySwitcher } from "./company-switcher";
 import { Shell } from "./shell";
 import "./globals.css";
 
@@ -30,9 +33,29 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <SitePreferences>
-          <Shell>{children}</Shell>
+          <Shell
+            context={
+              <Suspense fallback={null}>
+                <Switcher />
+              </Suspense>
+            }
+          >
+            {children}
+          </Shell>
         </SitePreferences>
       </body>
     </html>
+  );
+}
+
+// サイドバーの会社の切り替え。未ログイン・会社が無いときは出さない。
+async function Switcher() {
+  const ctx = await getCompanyContext();
+  if (!ctx?.current) return null;
+  return (
+    <CompanySwitcher
+      companies={ctx.companies.map((c) => ({ id: c.id, name: c.name, role: c.role }))}
+      currentId={ctx.current.id}
+    />
   );
 }

@@ -17,6 +17,9 @@ importers:
       '@sehub/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@sehub/nta':
+        specifier: workspace:*
+        version: link:../../packages/nta
       '@sehub/ui':
         specifier: workspace:*
         version: link:../../packages/ui

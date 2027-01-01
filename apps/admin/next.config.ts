@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@sehub/ui", "@sehub/auth"],
+  transpilePackages: ["@sehub/ui", "@sehub/auth", "@sehub/nta"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

@@ -29,6 +29,7 @@ function isActive(pathname: string, href: string) {
  * @param title ロゴの横に出す名前(例: 管理画面)。
  * @param items 主なナビゲーション。
  * @param secondary 下に小さく並べるリンク(主サイトへ戻る、など)。
+ * @param context ロゴの下、ナビの上に置くもの(今の会社の切り替えなど)。
  * @param account サイドバーの最下部に置くもの(ログイン中のユーザー、ログアウトなど)。
  */
 export function AppShell({
@@ -37,6 +38,7 @@ export function AppShell({
   title,
   items,
   secondary = [],
+  context,
   account,
   children,
 }: {
@@ -45,6 +47,7 @@ export function AppShell({
   title: string;
   items: ShellItem[];
   secondary?: ShellItem[];
+  context?: ReactNode;
   account?: ReactNode;
   children: ReactNode;
 }) {
@@ -58,6 +61,7 @@ export function AppShell({
           <Logo />
           <span>SeHub.JP</span>
         </Link>
+        {context}
         <nav aria-label={title} className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
           <p className="px-2 pb-1 text-xs text-muted-foreground">{title}</p>
           {items.map((item) => (

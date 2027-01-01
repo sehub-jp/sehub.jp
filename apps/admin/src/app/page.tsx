@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { sections } from "@/lib/sections";
-import { requireUser } from "@/lib/session";
+import { kindLabel, requireCompany, roleLabel } from "@/lib/company";
 
 export const metadata: Metadata = { title: "ホーム" };
 
@@ -32,6 +32,14 @@ export default function Home() {
 }
 
 async function Greeting() {
-  const user = await requireUser();
-  return <p className="mt-3 text-sm text-muted-foreground">{user.email} でログインしています。</p>;
+  // 会社が 1 つも無ければ、作成画面へ送られる。
+  const { user, current } = await requireCompany();
+  return (
+    <div className="mt-3 text-sm text-muted-foreground">
+      <p>
+        {current.name}({kindLabel[current.kind]}・{roleLabel[current.role]})
+      </p>
+      <p>{user.email} でログインしています。</p>
+    </div>
+  );
 }
