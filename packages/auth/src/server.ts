@@ -31,6 +31,18 @@ export const sysadminCookieOptions: CookieOptionsWithName = {
   maxAge: 60 * 60 * 12,
 };
 
+/**
+ * www / admin が共有するセッション cookie の設定(`client.ts` のブラウザ用クライアントと同じ)。
+ * 本番では `.sehub.jp` に置いて共有する。ブラウザのクライアントが読み書きするので httpOnly にはできない。
+ * (sysadmin はこれを使わず、`sysadminCookieOptions` で別にする。)
+ */
+export const sharedCookieOptions: CookieOptionsWithName = {
+  domain: (process.env.NEXT_PUBLIC_COOKIE_DOMAIN ?? (isProd ? ".sehub.jp" : "")) || undefined,
+  path: "/",
+  sameSite: "lax",
+  secure: isProd,
+};
+
 /** リクエストごとに作る(使い回さない)。環境変数が未設定ならすぐ失敗させる。 */
 export function createServerSupabase(adapter: CookieAdapter, cookieOptions: CookieOptionsWithName): SupabaseClient {
   // NEXT_PUBLIC_* は参照の形のまま書く(ビルド時に埋め込まれるため)。

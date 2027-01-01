@@ -32,7 +32,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <SitePreferences>
-          <SiteHeader suffix="管理画面" nav={[{ label: "ホーム", href: mainUrl }]} />
+          <SiteHeader suffix="管理画面" nav={[{ label: "ホーム", href: mainUrl }]}
+            actions={
+              <a href={`${mainUrl}/account`} className="text-muted-foreground transition-colors hover:text-foreground">
+                アカウント
+              </a>
+            }
+          />
           {children}
           <SiteFooter copyright="sehub.jp" />
         </SitePreferences>
