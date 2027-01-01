@@ -34,7 +34,13 @@ export function Account() {
     setError(undefined);
     start(async () => {
       const { error } = (await getSupabase()?.auth.registerPasskey()) ?? { error: new Error("unavailable") };
-      if (error) return setError("パスキーを登録できませんでした(キャンセルされた可能性があります)。");
+      if (error) {
+        // 原因の切り分け用。エラーの種類と文面だけで、秘密の値は含まない。
+        console.error("registerPasskey failed", error);
+        const e = error as { name?: string; code?: string; status?: number; message?: string };
+        const detail = [e.name, e.code, e.status, e.message].filter(Boolean).join(" / ");
+        return setError(`パスキーを登録できませんでした(キャンセルされた可能性があります)。詳細: ${detail}`);
+      }
       await load();
     });
   }

@@ -33,7 +33,12 @@ export function LoginForm({ next }: { next: string | null }) {
       const supabase = getSupabase();
       if (!supabase) return setError("ログインは、いまは使えません。");
       const { error } = await supabase.auth.signInWithPasskey();
-      if (error) return setError("パスキーでログインできませんでした(キャンセルされた可能性があります)。");
+      if (error) {
+        console.error("signInWithPasskey failed", error);
+        const e = error as { name?: string; code?: string; status?: number; message?: string };
+        const detail = [e.name, e.code, e.status, e.message].filter(Boolean).join(" / ");
+        return setError(`パスキーでログインできませんでした(キャンセルされた可能性があります)。詳細: ${detail}`);
+      }
       done();
     });
   }
