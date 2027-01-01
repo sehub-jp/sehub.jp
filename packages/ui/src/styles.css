@@ -1,6 +1,13 @@
-/* ui-sdk の既定テーマ(@ui-sdk/core に同梱)。 */
+/*
+ * ui-sdk の既定テーマ(@ui-sdk/core に同梱)。
+ * web.css は中で `@layer ui-sdk { … }` と書いてあるので、`layer(ui-sdk-theme)` に入れて、`ui-sdk-theme.ui-sdk` にする。
+ * 理由: ui-sdk はポップアップなどを使うとき、実行時に `@layer ui-sdk { … }` の <style> を <head> の先頭へ足す。
+ * そのとき、ページの層の宣言より先に `ui-sdk` の層ができ、`ui-sdk` が一番下の層になってしまう。
+ * テーマが `ui-sdk` のままだと、Tailwind の base(`border: 0` など)に負けて、入力欄の枠などが消える。
+ * 実行時に足される方(`ui-sdk`)は、表示・非表示のような小さな規則だけなので、一番下のままでよい。
+ */
 @import "@ui-sdk/core/layer.css";
-@import "@ui-sdk/core/web.css";
+@import "@ui-sdk/core/web.css" layer(ui-sdk-theme);
 
 /* ライト / ダーク / システムのどれでも、`light-dark()` のトークンが切り替わるようにする。 */
 :root,

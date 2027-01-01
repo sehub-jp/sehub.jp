@@ -28,7 +28,7 @@ UI 文言・コミットメッセージは日本語。pnpm モノレポ(Node >= 
 
 - **Next.js 16 / React 19 / Tailwind 4**。各アプリの AGENTS.md の通り、このバージョンは既知の Next.js と異なる。コードを書く前に `node_modules/next/dist/docs/` の該当ガイドを読むこと。`cacheComponents` と `partialPrefetching` を有効にしている。
 - **共有パッケージはソース直参照**(ビルドなし)。`exports` は `./src/*` を指し、各アプリの `next.config.ts` で `transpilePackages: ["@sehub/ui", "@sehub/auth"]` が必要。新しいファイルを公開するときは該当 `package.json` の `exports` に足す。
-- **スタイル**: `@sehub/ui/styles.css` が ui-sdk のテーマを読み込む。各アプリの `globals.css` で `@layer theme, base, ui-sdk, components, utilities;` の順序を宣言し、Tailwind の色を `--ui-*` トークンに対応付ける。Tailwind が共有 UI を走査するよう `@source` に `packages/ui/src` を足してある。この層の順序を崩さない。
+- **スタイル**: `@sehub/ui/styles.css` が ui-sdk のテーマを読み込む。各アプリの `globals.css` で `@layer ui-sdk, theme, base, ui-sdk-theme, components, utilities;` の順序を宣言し(ui-sdk のテーマは `layer(ui-sdk-theme)` に入れてある。理由は `packages/ui/src/styles.css` のコメント: ポップアップなどを使うと ui-sdk が実行時に `@layer ui-sdk` の <style> を head の先頭へ足し、`ui-sdk` 層が一番下になるため)、Tailwind の色を `--ui-*` トークンに対応付ける。Tailwind が共有 UI を走査するよう `@source` に `packages/ui/src` を足してある。この層の順序を崩さない。
 - **認証(Supabase)**: ログイン画面は www に置く(未実装)。admin は未ログインなら `loginUrl()` で www の `/login` へ送る。戻り先は `safeNext()` が自サイトのパスか `sehub.jp` 系ドメインだけに制限する(オープンリダイレクト対策)。本番では www と admin のセッション cookie を `.sehub.jp` に置いて共有する(`NEXT_PUBLIC_COOKIE_DOMAIN` で上書き)。**sysadmin はこれと別**(下の「sysadmin のログイン」)。
 - **環境変数**: 各アプリの `.env.example` を参照。`NEXT_PUBLIC_*` は分割代入せず `process.env.X` と直接書く(ビルド時に埋め込まれるため)。サイト間 URL は `NEXT_PUBLIC_MAIN_URL` / `NEXT_PUBLIC_ADMIN_URL` / `NEXT_PUBLIC_SYSADMIN_URL`(`@sehub/auth/urls`)。service_role キーは置かない。
 - admin と sysadmin は `robots.ts` で全面 noindex。

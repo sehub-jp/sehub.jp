@@ -1,5 +1,5 @@
 /* Tailwind の preflight(base)が ui-sdk のテーマを上書きしないよう、層の順序を先に決める。 */
-@layer theme, base, ui-sdk, components, utilities;
+@layer ui-sdk, theme, base, ui-sdk-theme, components, utilities;
 @import "@sehub/ui/styles.css";
 @import "tailwindcss";
 @source "../../../../packages/ui/src";
