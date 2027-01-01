@@ -127,3 +127,43 @@ test("未登録の T 番号は not_found、形式不正は名称検索に回る"
   const r = await searchCompanies("T12345", { appId: "x", fetch: none });
   assert.deepEqual(r, { status: "not_found" }); // 名称として検索した結果
 });
+
+test("名称検索: excludeClosed で close=0 を付け、閉鎖の行は除く", async () => {
+  const corp = "2026-12-28,3,1,1\n" + [row("1180301018771", "A"), row("3000012010018", "D", "2020-05-01"), row("7000012050002", "B")].join("\n") + "\n";
+  let corpUrl = "";
+  const f: typeof fetch = async (url) => {
+    const u = String(url);
+    if (u.includes("api.houjin-bangou")) {
+      corpUrl = u;
+      return new Response(corp);
+    }
+    return new Response(JSON.stringify({ announcement: [] }));
+  };
+  const r = await searchCompanies("テスト", { appId: "x", today: "2026-12-29", fetch: f, excludeClosed: true });
+  assert.ok(new URL(corpUrl).searchParams.get("close") === "0");
+  assert.equal(r.status, "found");
+  if (r.status !== "found" || r.data.by !== "name") return;
+  assert.deepEqual(r.data.items.map((i) => i.corporation.corporateNumber), ["1180301018771", "7000012050002"]);
+  assert.equal(r.data.available, 2);
+});
+
+test("名称検索: offset と limit でページを切る", async () => {
+  const rows = Array.from({ length: 5 }, (_, i) => row(`118030101877${i}`, `社${i}`));
+  const corp = "2026-12-28,5,1,1\n" + rows.join("\n") + "\n";
+  const f: typeof fetch = async (url) =>
+    String(url).includes("api.houjin-bangou") ? new Response(corp) : new Response(JSON.stringify({ announcement: [] }));
+  const r = await searchCompanies("テスト", { appId: "x", today: "2026-12-29", fetch: f, limit: 2, offset: 2 });
+  assert.equal(r.status, "found");
+  if (r.status !== "found" || r.data.by !== "name") return;
+  assert.deepEqual(r.data.items.map((i) => i.corporation.name), ["社2", "社3"]);
+  assert.equal(r.data.total, 5);
+  assert.equal(r.data.available, 5);
+});
+
+test("法人番号で検索した法人が閉鎖されていて excludeClosed なら not_found", async () => {
+  const corp = "2026-12-28,1,1,1\n" + row("1180301018771", "A", "2020-05-01") + "\n";
+  const f: typeof fetch = async (url) =>
+    String(url).includes("api.houjin-bangou") ? new Response(corp) : new Response(JSON.stringify({ announcement: [] }));
+  const r = await searchCompanies("1180301018771", { appId: "x", today: "2026-12-29", fetch: f, excludeClosed: true });
+  assert.equal(r.status, "not_found");
+});

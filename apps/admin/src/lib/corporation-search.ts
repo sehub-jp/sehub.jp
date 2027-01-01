@@ -13,9 +13,12 @@ export type CorporationSearchResult =
  * 同じ ID で短時間に大量にアクセスすると、国税庁に ID を止められるため。失敗はほとんどキャッシュしない。
  * (主サイトの `searchCompaniesCached` と同じ考え方。公開データなので、利用者をまたいで共有してよい。)
  */
-export async function searchCorporationsCached(query: string): Promise<CorporationSearchResult> {
+export const PAGE_SIZE = 10;
+
+export async function searchCorporationsCached(query: string, page: number): Promise<CorporationSearchResult> {
   "use cache";
-  const result = await searchCompanies(query, { limit: 10 });
+  // 入力の手助けなので、登記記録が閉鎖された法人は出さない。ページ送りは offset で切る(名称検索の応答は 1 回で最大 2,000 件)。
+  const result = await searchCompanies(query, { limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE, excludeClosed: true });
   if (result.status === "error") {
     cacheLife({ stale: 0, revalidate: 5, expire: 60 });
   } else {

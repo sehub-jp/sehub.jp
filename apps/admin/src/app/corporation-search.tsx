@@ -18,9 +18,15 @@ const invoiceLabel: Record<CorporationHit["invoice"], string> = {
 export function CorporationSearch({ onPick, label = "国税庁のデータから探す(任意)" }: { onPick: (hit: CorporationHit) => void; label?: string }) {
   const [query, setQuery] = useState("");
   const [state, setState] = useState<CorporationSearchState | null>(null);
+  // ページ送りは、入力欄を書き換えても、検索した語のまま行う。
+  const [searched, setSearched] = useState("");
   const [pending, start] = useTransition();
 
-  const run = () => start(async () => setState(await searchCorporations(query)));
+  const run = (q: string, page: number) =>
+    start(async () => {
+      setSearched(q);
+      setState(await searchCorporations(q, page));
+    });
 
   return (
     <section aria-label="国税庁のデータから探す" className="flex flex-col gap-2 border border-border p-3">
@@ -36,12 +42,12 @@ export function CorporationSearch({ onPick, label = "国税庁のデータから
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
-              if (!pending) run();
+              if (!pending) run(query, 1);
             }
           }}
           className="h-8 min-w-0 flex-1 border border-(--ui-input) bg-background px-2 text-sm"
         />
-        <button type="button" onClick={run} disabled={pending} className="h-8 border border-border px-3 text-sm disabled:opacity-50">
+        <button type="button" onClick={() => run(query, 1)} disabled={pending} className="h-8 border border-border px-3 text-sm disabled:opacity-50">
           {pending ? "検索中…" : "探す"}
         </button>
       </div>
@@ -50,29 +56,50 @@ export function CorporationSearch({ onPick, label = "国税庁のデータから
         {state?.message && <p className="text-xs text-muted-foreground">{state.message}</p>}
         {state?.hits && (
           <>
-            {state.total > state.hits.length && (
-              <p className="mb-1 text-xs text-muted-foreground">
-                {state.total} 件のうち、先頭の {state.hits.length} 件です。法人名を足すと絞れます。
-              </p>
-            )}
+            <p className="mb-1 text-xs text-muted-foreground">
+              {state.total} 件のうち {state.from}〜{state.to} 件目
+              {state.capped ? "(国税庁の応答は先頭の 2,000 件まで。法人名を足すと絞れます)" : ""}
+            </p>
             <ul className="flex flex-col divide-y divide-border">
               {state.hits.map((hit) => (
                 <li key={hit.corporateNumber}>
                   <button
                     type="button"
-                    disabled={hit.closed}
                     onClick={() => onPick(hit)}
-                    className="flex w-full flex-col gap-0.5 py-2 text-left text-sm enabled:hover:bg-muted disabled:opacity-50"
+                    className="flex w-full flex-col gap-0.5 py-2 text-left text-sm hover:bg-muted"
                   >
                     <span className="font-medium">{hit.name}</span>
                     <span className="text-xs text-muted-foreground">
                       {hit.corporateNumber} ・ {hit.address}
                     </span>
-                    <span className="text-xs text-muted-foreground">{hit.closed ? "登記記録は閉鎖されています" : invoiceLabel[hit.invoice]}</span>
+                    <span className="text-xs text-muted-foreground">{invoiceLabel[hit.invoice]}</span>
                   </button>
                 </li>
               ))}
             </ul>
+            {state.pageCount > 1 && (
+              <nav aria-label="ページ送り" className="mt-2 flex items-center justify-between gap-2 text-xs">
+                <button
+                  type="button"
+                  disabled={pending || state.page <= 1}
+                  onClick={() => run(searched, state.page - 1)}
+                  className="border border-border px-2 py-1 enabled:hover:bg-muted disabled:opacity-40"
+                >
+                  前へ
+                </button>
+                <span className="text-muted-foreground">
+                  {state.page} / {state.pageCount} ページ
+                </span>
+                <button
+                  type="button"
+                  disabled={pending || state.page >= state.pageCount}
+                  onClick={() => run(searched, state.page + 1)}
+                  className="border border-border px-2 py-1 enabled:hover:bg-muted disabled:opacity-40"
+                >
+                  次へ
+                </button>
+              </nav>
+            )}
           </>
         )}
       </div>

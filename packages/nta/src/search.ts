@@ -33,8 +33,10 @@ export type CompanySearch =
       query: string;
       /** "number" 法人番号(または法人の T 番号)での検索 / "name" 名称での検索 */
       by: "number" | "name";
-      /** 該当した総件数。items はそのうち先頭の items.length 件。 */
+      /** 該当した総件数。items はそのうち、要求した範囲(offset から limit 件)。 */
       total: number;
+      /** 国税庁の 1 回の応答に入っていた件数(ページ送りできる範囲)。total が 2,000 を超えると total より小さくなる。 */
+      available?: number;
       items: CompanyHit[];
     }
   | {
@@ -46,7 +48,17 @@ export type CompanySearch =
       active: boolean;
     };
 
-type Options = { appId?: string; fetch?: typeof fetch; limit?: number; today?: string };
+type Options = {
+  appId?: string;
+  fetch?: typeof fetch;
+  /** 1 回に返す件数(名称検索)。 */
+  limit?: number;
+  /** 名称検索で、先頭から読み飛ばす件数(ページ送り用)。 */
+  offset?: number;
+  /** 登記記録が閉鎖された法人を結果に入れない。 */
+  excludeClosed?: boolean;
+  today?: string;
+};
 
 /** 日本時間の今日(YYYY-MM-DD)。 */
 export function todayInJapan(now = new Date()): string {
@@ -105,6 +117,8 @@ export async function searchCompanies(
 
     if (isValidCorporateNumber(digits)) {
       const r = await lookupCorporation(digits, opts);
+      // 閉鎖された法人を除く指定のときは、見つからなかったものとして扱う。
+      if (r.status === "found" && opts.excludeClosed && r.data.closeDate) return { status: "not_found" };
       if (r.status === "found") {
         by = "number";
         total = 1;
@@ -127,8 +141,13 @@ export async function searchCompanies(
   if (r.status !== "found") return r;
   by = "name";
   total = r.data.total;
-  corporations = r.data.items.slice(0, limit);
-  return withInvoiceFlags(q, by, total, corporations, opts, today);
+  // 念のため、API が閉鎖法人を返してきても除く(close=0 を付けていても)。
+  const all = opts.excludeClosed ? r.data.items.filter((c) => !c.closeDate) : r.data.items;
+  const offset = Math.max(0, opts.offset ?? 0);
+  corporations = all.slice(offset, offset + limit);
+  const result = await withInvoiceFlags(q, by, total, corporations, opts, today);
+  if (result.status === "found" && result.data.by !== "invoice") result.data.available = all.length;
+  return result;
 }
 
 async function withInvoiceFlags(

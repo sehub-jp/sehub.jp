@@ -142,7 +142,7 @@ export async function lookupInvoiceHistory(
  */
 export async function searchCorporationsByName(
   name: string,
-  opts: Options & { divide?: number } = {},
+  opts: Options & { divide?: number; excludeClosed?: boolean } = {},
 ): Promise<LookupResult<CorporationList>> {
   // 検索対象が「JIS 第一・第二水準」(target=1)のとき、英数字・記号は全角で送る必要がある(概要編 4.1.3)。
   const q = name
@@ -162,6 +162,8 @@ export async function searchCorporationsByName(
     target: "1",
     divide: String(opts.divide ?? 1),
   });
+  // close=0: 登記記録の閉鎖等があった法人を応答しない(既定は含める)。
+  if (opts.excludeClosed) params.set("close", "0");
   const res = await get(`https://api.houjin-bangou.nta.go.jp/4/name?${params}`, opts);
   if (!res) return { status: "error", reason: "unavailable" };
   if (res.status === 400) {
