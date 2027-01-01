@@ -6,7 +6,7 @@ import type { CompanyKind } from "@/lib/company-labels";
 import type { FormState } from "@/lib/form";
 import { CompanyFields, type CompanyDefaults } from "../../company-fields";
 import { createCompany } from "./actions";
-import { CorporationSearch } from "./corporation-search";
+import { CorporationSearch } from "../../corporation-search";
 
 export function NewCompanyForm() {
   const [state, action] = useActionState<FormState, FormData>(createCompany, null);

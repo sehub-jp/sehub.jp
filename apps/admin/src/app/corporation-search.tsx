@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { searchCorporations, type CorporationHit, type CorporationSearchState } from "./actions";
+import { searchCorporations, type CorporationHit, type CorporationSearchState } from "./corporation-actions";
 
 const invoiceLabel: Record<CorporationHit["invoice"], string> = {
   registered: "インボイス登録あり",
@@ -15,7 +15,7 @@ const invoiceLabel: Record<CorporationHit["invoice"], string> = {
  * 国税庁のデータは「その法人があること」を示すだけで、「あなたがその法人の人であること」は示さない。
  * フォームの外側の入力なので、name を付けない(送信されない)。Enter でフォームを送信しないようにする。
  */
-export function CorporationSearch({ onPick }: { onPick: (hit: CorporationHit) => void }) {
+export function CorporationSearch({ onPick, label = "国税庁のデータから探す(任意)" }: { onPick: (hit: CorporationHit) => void; label?: string }) {
   const [query, setQuery] = useState("");
   const [state, setState] = useState<CorporationSearchState | null>(null);
   const [pending, start] = useTransition();
@@ -24,7 +24,7 @@ export function CorporationSearch({ onPick }: { onPick: (hit: CorporationHit) =>
 
   return (
     <section aria-label="国税庁のデータから探す" className="flex flex-col gap-2 border border-border p-3">
-      <h2 className="text-sm font-medium">国税庁のデータから探す(任意)</h2>
+      <h2 className="text-sm font-medium">{label}</h2>
       <p className="text-xs text-muted-foreground">法人名か法人番号で探し、選ぶと下の欄に入ります。</p>
       <div className="flex gap-2">
         <input

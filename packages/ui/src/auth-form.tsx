@@ -4,6 +4,7 @@
 import { Button } from "@ui-sdk/react/button";
 import { Field, FieldDescription, FieldLabel } from "@ui-sdk/react/field";
 import { Input } from "@ui-sdk/react/input";
+import { Textarea } from "@ui-sdk/react/textarea";
 import { OTPInput, OTPInputGroup, OTPInputSlot } from "@ui-sdk/react/otp-input";
 import { PasswordInput, PasswordInputControl, PasswordInputToggle } from "@ui-sdk/react/password-input";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
@@ -51,22 +52,101 @@ export function TextField({
   defaultValue,
   description,
   maxLength,
+  inputMode,
+  min,
+  max,
+  step,
 }: {
   label: string;
   name: string;
-  type?: "text" | "email";
+  type?: "text" | "email" | "date" | "number";
   autoComplete?: string;
   required?: boolean;
   defaultValue?: string;
   description?: string;
   maxLength?: number;
+  inputMode?: "text" | "numeric" | "decimal";
+  min?: number;
+  max?: number;
+  step?: number | "any";
 }) {
   return (
     <Field name={name}>
       <FieldLabel>{label}</FieldLabel>
-      <Input type={type} autoComplete={autoComplete} required={required} defaultValue={defaultValue} maxLength={maxLength} />
+      <Input
+        type={type}
+        autoComplete={autoComplete}
+        required={required}
+        defaultValue={defaultValue}
+        maxLength={maxLength}
+        inputMode={inputMode}
+        min={min}
+        max={max}
+        step={step}
+      />
       {description && <FieldDescription>{description}</FieldDescription>}
     </Field>
+  );
+}
+
+/** 複数行の入力。 */
+export function TextAreaField({
+  label,
+  name,
+  defaultValue,
+  description,
+  maxLength,
+  rows = 3,
+}: {
+  label: string;
+  name: string;
+  defaultValue?: string;
+  description?: string;
+  maxLength?: number;
+  rows?: number;
+}) {
+  return (
+    <Field name={name}>
+      <FieldLabel>{label}</FieldLabel>
+      <Textarea defaultValue={defaultValue} maxLength={maxLength} rows={rows} />
+      {description && <FieldDescription>{description}</FieldDescription>}
+    </Field>
+  );
+}
+
+/** 選択肢から選ぶ(ブラウザ標準の select)。枠や色は ui-sdk のトークンに合わせる。 */
+export function SelectField({
+  label,
+  name,
+  options,
+  defaultValue,
+  required,
+  description,
+}: {
+  label: string;
+  name: string;
+  options: { value: string; label: string }[];
+  defaultValue?: string;
+  required?: boolean;
+  description?: string;
+}) {
+  return (
+    <label className="flex flex-col gap-1.5 text-sm">
+      <span className="font-medium">{label}</span>
+      <select
+        name={name}
+        required={required}
+        defaultValue={defaultValue}
+        className="h-8 w-full border border-(--ui-input) bg-(--ui-background) px-2 text-(--ui-foreground)"
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      {description && <span className="text-xs text-muted-foreground">{description}</span>}
+    </label>
   );
 }
 
