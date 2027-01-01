@@ -7,9 +7,9 @@ export type Operator = { id: string; email: string | null };
  * 今のセッションが、運営者としてどこまで進んでいるか。
  *  - anonymous: ログインしていない
  *  - not-operator: ログインしているが、運営者ではない(または運営者でなくなった)
- *  - needs-mfa-setup: 運営者。まだパスキーを登録していない
- *  - needs-mfa: 運営者。パスキーでの確認がまだ(aal1)
- *  - ok: 運営者で、パスキーも通っている(aal2)
+ *  - needs-mfa-setup: 運営者。まだ TOTP を登録していない
+ *  - needs-mfa: 運営者。TOTP を入れていない(aal1)
+ *  - ok: 運営者で、TOTP も通っている(aal2)
  *
  * 最後の判定(ok)は DB の is_platform_admin() が行う。cookie の中身(JWT)をこのコードで読んだだけでは信用しない。
  */
@@ -53,24 +53,4 @@ export async function requireOperator(): Promise<Operator> {
     default:
       redirect("/login");
   }
-}
-
-/**
- * パスキーの登録は、運営者だけができる。
- * 初回(まだ何も登録していない)か、パスキーで確認したあとの追加。パスワードだけで、追加の登録はできない。
- */
-export async function requireEnrollable(): Promise<Operator> {
-  const s = await getSessionState();
-  if (s.state === "needs-mfa") redirect("/mfa");
-  if (s.state !== "needs-mfa-setup" && s.state !== "ok") redirect("/login");
-  return s.operator;
-}
-
-export type Passkey = { id: string; name: string };
-
-/** 登録済み(確認済み)のパスキー。 */
-export async function listPasskeys(): Promise<Passkey[]> {
-  const supabase = await getSupabase();
-  const { data } = await supabase.auth.mfa.listFactors();
-  return (data?.webauthn ?? []).map((f) => ({ id: f.id, name: f.friendly_name || "(名前なし)" }));
 }

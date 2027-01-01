@@ -2,7 +2,7 @@
 begin;
 -- ローカルに本物の運営者がいても結果が変わらないよう、このトランザクションの中だけ空にする(最後に rollback される)。
 delete from public.platform_admins;
-select plan(29);
+select plan(27);
 
 -- 登録済みのユーザー(owner=最初の運営者 / second=あとから追加される人 / member=一般 / unconfirmed=メール未確認)
 insert into auth.users (id, email, email_confirmed_at) values
@@ -22,7 +22,7 @@ select throws_ok('select public.is_platform_admin()', '42501', null, 'anon は i
 -- 一般のユーザー(aal2 でも運営者ではない)
 reset role;
 set local role authenticated;
-set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated","aal":"aal2","amr":[{"method":"password"},{"method":"mfa/webauthn"}]}';
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated","aal":"aal2"}';
 select is(public.is_platform_admin(), false, '登録されていなければ aal2 でも運営者ではない');
 select throws_ok($$select public.platform_admin_add('member@example.test')$$, '42501', null, '一般のユーザーは運営者を追加できない');
 select throws_ok($$insert into public.platform_admins (user_id) values ('00000000-0000-0000-0000-0000000000b1')$$, '42501', null, '直接 insert で運営者になれない');
@@ -37,19 +37,11 @@ select is(public.is_platform_admin(), false, '登録済みでも aal1 では運�
 select throws_ok($$select public.platform_admin_add('second@example.test')$$, '42501', null, 'aal1 では運営者を追加できない');
 select throws_ok('select * from public.platform_admin_list()', '42501', null, 'aal1 では一覧も見られない');
 
--- 運営者だが、aal2 の方法が TOTP(パスキーではない)
+-- 運営者(aal2)
 reset role;
 set local role authenticated;
-set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated","aal":"aal2","amr":[{"method":"password"},{"method":"totp"}]}';
-select is(public.is_platform_admin(), false, 'TOTP で aal2 になっても運営者として扱わない(パスキーが必要)');
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated","aal":"aal2"}';
-select is(public.is_platform_admin(), false, 'amr が無ければ運営者として扱わない');
-
--- 運営者(aal2 + パスキー)
-reset role;
-set local role authenticated;
-set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated","aal":"aal2","amr":[{"method":"password"},{"method":"mfa/webauthn"}]}';
-select is(public.is_platform_admin(), true, '登録済みで aal2(パスキー)なら運営者');
+select is(public.is_platform_admin(), true, '登録済みで aal2 なら運営者');
 select throws_ok($$select public.platform_admin_add('unconfirmed@example.test')$$, 'P0002', null, 'メール未確認のユーザーは追加できない');
 select throws_ok($$select public.platform_admin_add('nobody@example.test')$$, 'P0002', null, '存在しないメールは追加できない');
 select lives_ok($$select public.platform_admin_add('SECOND@example.test', 'second')$$, '運営者は(大文字小文字を問わず)メールで追加できる');
@@ -58,13 +50,13 @@ select is((select count(*) from public.platform_admin_list()), 2::bigint, '一�
 -- 追加された人も、aal2 なら運営者
 reset role;
 set local role authenticated;
-set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a2","role":"authenticated","aal":"aal2","amr":[{"method":"password"},{"method":"mfa/webauthn"}]}';
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a2","role":"authenticated","aal":"aal2"}';
 select is(public.is_platform_admin(), true, '追加された人も aal2 なら運営者');
 
 -- 削除。最後の 1 人は消せない
 reset role;
 set local role authenticated;
-set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated","aal":"aal2","amr":[{"method":"password"},{"method":"mfa/webauthn"}]}';
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated","aal":"aal2"}';
 select lives_ok($$select public.platform_admin_remove('00000000-0000-0000-0000-0000000000a2')$$, '2 人いれば 1 人削除できる');
 select throws_ok($$select public.platform_admin_remove('00000000-0000-0000-0000-0000000000a1')$$, 'P0001', 'cannot remove the last platform admin', '最後の 1 人は削除できない');
 
@@ -78,7 +70,7 @@ select throws_ok($$delete from public.audit_log$$, '42501', null, '運営者で�
 -- 一般のユーザーには監査ログの行が見えない
 reset role;
 set local role authenticated;
-set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated","aal":"aal2","amr":[{"method":"password"},{"method":"mfa/webauthn"}]}';
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated","aal":"aal2"}';
 select is((select count(*) from public.audit_log), 0::bigint, '一般のユーザーには監査ログが見えない');
 
 -- 管理者権限(postgres)でも、更新・削除・全削除はできない

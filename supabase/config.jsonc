@@ -215,12 +215,12 @@
     // are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
     "password_requirements": "",
 
-    // パスキーでのログイン(www など。パスワードなし)。
+    // パスキーでのログイン(www。パスワードなし)。sysadmin の二段階目には使わない。
     "passkey": {
       "enabled": true
     },
 
-    // パスキーを結びつけるドメイン。本番は rp_id を `sehub.jp` にして、www・admin・sysadmin で共通にする。
+    // パスキーを結びつけるドメイン。本番は rp_id を `sehub.jp` にして、サブドメインで共通にする。
     // ローカルは localhost(ポートは区別されないので、3 つのアプリで共通になる)。
     "webauthn": {
       "rp_display_name": "SeHub.JP",
@@ -356,10 +356,10 @@
       "max_enrolled_factors": 10,
 
       // Control MFA via App Authenticator (TOTP)
-      // sysadmin の二段階目はパスキーだけ。TOTP は使わない。
+      // sysadmin の二段階目(必須)。運営者は TOTP で aal2 にならないと何も見られない。
       "totp": {
-        "enroll_enabled": false,
-        "verify_enabled": false
+        "enroll_enabled": true,
+        "verify_enabled": true
       },
 
       // Configure MFA via Phone Messaging
@@ -372,11 +372,11 @@
       },
 
       // Configure MFA via WebAuthn
-      // sysadmin の二段階目(必須)。DB の is_platform_admin() が、JWT の amr に webauthn を求める。
-      "web_authn": {
-        "enroll_enabled": true,
-        "verify_enabled": true
-      },
+      // 使わない。Supabase の本番(ホスト版)は MFA の WebAuthn に未対応のため(管理 API が拒否する)。
+      // "web_authn": {
+      //   "enroll_enabled": true,
+      //   "verify_enabled": true
+      // },
 
       // Configure MFA via Recovery Codes
       // Users need another verified factor, such as TOTP, before generating codes.

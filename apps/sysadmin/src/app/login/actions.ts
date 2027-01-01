@@ -32,6 +32,6 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
   }
 
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  // パスキーを登録済みなら確認へ、まだなら登録へ。
+  // 認証アプリを登録済みならコードの入力へ、まだなら登録へ。
   redirect(withNext(aal?.nextLevel === "aal2" ? "/mfa" : "/mfa/setup", next));
 }

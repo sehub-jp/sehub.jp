@@ -63,7 +63,9 @@ pnpm exec supabase db push                       # 適用する
 1. Supabase で本番のプロジェクトを作る(リージョンは東京)。
 2. 上の手順で移行を適用する。
 3. **認証の設定は、コンソールで手で行う。** `config.jsonc` はローカル専用で、移行には含まれない。
-   - パスキーを有効にする(Passkeys の画面と、Multi-Factor の WebAuthn の両方)。`rp_id` は **`sehub.jp`**(www・admin・sysadmin で共通。あとから変えると、登録済みのパスキーが全部使えなくなる)、`rp_origins` は `https://sehub.jp`、`https://www.sehub.jp`、`https://admin.sehub.jp`、`https://sysadmin.sehub.jp`(https で、末尾に `/` を付けない)。本番のプランで使えるかは未確認。TOTP は無効のままにする。
+   - 二段階認証(TOTP)を有効にする(初期値で有効)。復旧コード(recovery codes)を使うかは未確認。
+   - パスキー(www のログイン用)を有効にする(Authentication → Passkeys)。`rp_id` は **`sehub.jp`**(あとから変えると、登録済みのパスキーが全部使えなくなる)、`rp_origins` は `https://sehub.jp`、`https://admin.sehub.jp`、`https://sysadmin.sehub.jp`(https で、末尾に `/` を付けない。主サイトを `www.sehub.jp` にするならそれも)。
+   - **MFA の WebAuthn は使わない**: 本番(ホスト版)は未対応で、管理 API で有効にしようとすると 422 "Enabling of MFA with WebAuthn not currently supported" になる(確認済み)。sysadmin の二段階目は TOTP。
    - サイトの URL と、許可するリダイレクト先を設定する。
    - 登録時のメール確認を有効にする。
    - 自前のメール送信(SMTP)を設定する(内蔵のメールは送れる数が少ない)。
@@ -80,6 +82,6 @@ pnpm exec supabase db push                       # 適用する
       insert into public.platform_admins (user_id, note)
       select id, 'owner' from auth.users where email = 'あなたのメールアドレス';
       ```
-   3. sysadmin にログインして、パスキーを 2 つ登録する(例: Mac と YubiKey)。
-   - パスキーをなくしたとき(2 つ目も使えないとき): SQL エディタで `delete from auth.mfa_factors where user_id = (select id from auth.users where email = '…');` を流し、ログインし直して登録し直す。
+   3. sysadmin にログインして、認証アプリを 2 台登録する。
+   - 認証アプリの端末をなくしたとき: SQL エディタで `delete from auth.mfa_factors where user_id = (select id from auth.users where email = '…');` を流し、ログインし直して登録し直す。
 6. sysadmin に IP 制限をかける(Vercel のファイアウォールか、手前に Cloudflare Access を置く)。アプリのコードでは守らない。

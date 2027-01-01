@@ -26,7 +26,7 @@ select is(public.is_platform_admin(), false, 'ただし is_platform_admin() は 
 
 reset role;
 set local role authenticated;
-set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated","aal":"aal2","amr":[{"method":"password"},{"method":"mfa/webauthn"}]}';
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated","aal":"aal2"}';
 select is(public.platform_admin_registered(), true, 'aal2 でも true');
 select is(public.is_platform_admin(), true, 'aal2 なら is_platform_admin() も true');
 
