@@ -92,7 +92,7 @@ pnpm exec supabase db push                       # 適用する
 4. Vercel の各アプリに環境変数を設定する。
    - `NEXT_PUBLIC_SUPABASE_URL`、`NEXT_PUBLIC_SUPABASE_ANON_KEY`(本番の公開用キー)
    - `NEXT_PUBLIC_MAIN_URL`、`NEXT_PUBLIC_ADMIN_URL`、`NEXT_PUBLIC_SYSADMIN_URL`
-   - `apps/www` のみ: `NTA_APP_ID`(サーバー側だけ。`NEXT_PUBLIC_` を付けない)
+   - `apps/www` と `apps/admin`: `NTA_APP_ID`(サーバー側だけ。`NEXT_PUBLIC_` を付けない。admin は会社を作るときの「国税庁のデータから探す」で使う。未設定でも手入力で作れる)
    - `service_role` キーはどこにも置かない。
 5. 最初の運営者を 1 人入れる(1 回だけの手作業。移行には入れない)。
    1. コンソールの Authentication で自分のユーザーを作り、メールを確認済みにする。

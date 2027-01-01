@@ -6,7 +6,7 @@ import type { CompanyKind } from "@/lib/company-labels";
 export type CompanyDefaults = { name: string; kind: CompanyKind; corporateNumber: string; invoiceNumber: string };
 
 /** 会社の入力欄(作成と編集で共通)。 */
-export function CompanyFields({ defaults }: { defaults: CompanyDefaults }) {
+export function CompanyFields({ defaults, onKindChange }: { defaults: CompanyDefaults; onKindChange?: (kind: CompanyKind) => void }) {
   return (
     <>
       <TextField label="名前(会社名・屋号)" name="name" required maxLength={100} defaultValue={defaults.name} />
@@ -19,7 +19,7 @@ export function CompanyFields({ defaults }: { defaults: CompanyDefaults }) {
           ] as const
         ).map(([value, label]) => (
           <label key={value} className="flex items-center gap-2 text-sm">
-            <input type="radio" name="kind" value={value} defaultChecked={defaults.kind === value} className="accent-(--ui-foreground)" />
+            <input type="radio" name="kind" value={value} defaultChecked={defaults.kind === value} onChange={() => onKindChange?.(value)} className="accent-(--ui-foreground)" />
             {label}
           </label>
         ))}
