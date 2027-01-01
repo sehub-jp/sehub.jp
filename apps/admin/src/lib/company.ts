@@ -4,10 +4,10 @@ import { redirect } from "next/navigation";
 import { adminUrl, loginUrl } from "@sehub/auth/urls";
 import { getSupabase } from "./supabase";
 
-import type { CompanyKind, CompanyRole } from "./company-labels";
+import type { CompanyKind, CompanyRole, PaymentTerms } from "./company-labels";
 
 export { kindLabel, roleLabel } from "./company-labels";
-export type { CompanyKind, CompanyRole } from "./company-labels";
+export type { CompanyKind, CompanyRole, PaymentTerms } from "./company-labels";
 
 export type Company = {
   id: string;
@@ -15,6 +15,12 @@ export type Company = {
   kind: CompanyKind;
   corporate_number: string | null;
   invoice_number: string | null;
+  // 請求書の発行元の情報
+  postal_code: string | null;
+  address: string | null;
+  phone: string | null;
+  bank_info: string | null;
+  payment_terms: PaymentTerms;
   /** ログイン中のユーザーのこの会社での role。 */
   role: CompanyRole;
 };
@@ -36,7 +42,7 @@ export const getCompanyContext = cache(async () => {
 
   const { data } = await supabase
     .from("company_members")
-    .select("role, companies(id, name, kind, corporate_number, invoice_number)")
+    .select("role, companies(id, name, kind, corporate_number, invoice_number, postal_code, address, phone, bank_info, payment_terms)")
     .eq("user_id", user.id);
 
   const companies: Company[] = ((data ?? []) as unknown as Row[]).flatMap((row) => {

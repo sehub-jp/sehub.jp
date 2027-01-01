@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { kindLabel, requireCompany, roleLabel } from "@/lib/company";
 import { EditCompanyForm } from "./edit-form";
+import { IssuerForm } from "./issuer-form";
 
 export const metadata: Metadata = { title: "会社" };
 
@@ -39,6 +40,19 @@ async function Body() {
           <dt className="text-muted-foreground">インボイス登録番号</dt>
           <dd>{c.invoice_number ?? "—"}</dd>
         </dl>
+      )}
+      {canEdit && (
+        <section className="mt-12 border-t border-border pt-8">
+          <h2 className="text-lg font-semibold tracking-tight">請求書の発行元</h2>
+          <p className="mt-2 mb-6 max-w-xl text-sm text-muted-foreground">
+            請求書に載せる情報です。インボイス登録番号は、上の「インボイス登録番号」が使われます
+            {c.invoice_number ? `(いまは ${c.invoice_number})` : "(未設定のままだと、適格請求書になりません)"}。
+          </p>
+          <IssuerForm
+            key={c.id}
+            defaults={{ postalCode: c.postal_code ?? "", address: c.address ?? "", phone: c.phone ?? "", bankInfo: c.bank_info ?? "", paymentTerms: c.payment_terms }}
+          />
+        </section>
       )}
     </>
   );

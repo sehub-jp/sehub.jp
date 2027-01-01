@@ -53,13 +53,18 @@ export async function saveContract(_prev: FormState, formData: FormData): Promis
   return { message: "保存しました。" };
 }
 
+function deleteMessage(code: string | undefined): string {
+  if (code === "23503") return "精算や請求に使われているため、削除できません。";
+  return message(code);
+}
+
 export async function deleteContract(_prev: FormState, formData: FormData): Promise<FormState> {
   const { current } = await requireCompany();
   const id = str(formData, "id");
   if (!UUID.test(id)) return { error: FAILED };
   const supabase = await getSupabase();
   const { error } = await supabase.rpc("contract_delete", { p_company: current.id, p_id: id });
-  if (error) return { error: message(error.code) };
+  if (error) return { error: deleteMessage(error.code) };
   revalidatePath("/", "layout");
   redirect("/contracts");
 }

@@ -93,10 +93,10 @@ export function AppShell({
 
   return (
     <div className="flex min-h-full flex-1">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-border bg-background md:block">{panel()}</aside>
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-border bg-background md:block print:hidden">{panel()}</aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur md:hidden">
+        <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur md:hidden print:hidden">
           <Drawer side="left" open={openedAt === pathname} onOpenChange={(open) => setOpenedAt(open ? pathname : null)}>
             <DrawerTrigger
               aria-label="メニューを開く"

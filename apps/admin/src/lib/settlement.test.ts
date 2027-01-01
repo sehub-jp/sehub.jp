@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { trialSettlement, type Terms } from "./settlement.ts";
-import { isMonth, monthEnd, monthLabel, overlapsMonth, shiftMonth } from "./month.ts";
+import { defaultDueDate, isMonth, jpDate, monthEnd, monthLabel, overlapsMonth, shiftMonth } from "./month.ts";
 
 const terms = (extra: Partial<Terms> = {}): Terms => ({
   unit_price: 700000,
@@ -59,4 +59,12 @@ test("契約の期間と月が重なるか", () => {
   assert.ok(overlapsMonth(c, "2026-04") && overlapsMonth(c, "2026-05") && overlapsMonth(c, "2026-06"));
   assert.ok(!overlapsMonth(c, "2026-03") && !overlapsMonth(c, "2026-07"));
   assert.ok(overlapsMonth({ start_date: "2026-04-15", end_date: null }, "2030-01"));
+});
+
+test("支払期限の既定と日付の表示", () => {
+  assert.equal(defaultDueDate("2026-05", "end_of_next_month"), "2026-06-30");
+  assert.equal(defaultDueDate("2026-05", "end_of_month_after_next"), "2026-07-31");
+  assert.equal(defaultDueDate("2026-12", "end_of_next_month"), "2027-01-31");
+  assert.equal(defaultDueDate("2027-01", "end_of_next_month"), "2027-02-28");
+  assert.equal(jpDate("2026-06-05"), "2026年6月5日");
 });

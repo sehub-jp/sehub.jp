@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { sections } from "@/lib/sections";
 import { kindLabel, requireCompany, roleLabel } from "@/lib/company";
+import { jpDate } from "@/lib/month";
 import { daysLeft, needsDecision, REMINDER_DAYS, todayJst, type RenewalPlan } from "@/lib/contracts";
 import { getSupabase } from "@/lib/supabase";
 
@@ -19,19 +19,9 @@ export default function Home() {
       <Suspense fallback={null}>
         <ContractAlerts />
       </Suspense>
-      <ul className="mt-10 grid gap-4 sm:grid-cols-2">
-        {sections.map((s) => (
-          <li key={s.slug} className="rounded-lg border border-border p-5">
-            <h2 className="font-medium">
-              <Link href={`/${s.slug}`} className="hover:underline">
-                {s.title}
-              </Link>
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">{s.description}</p>
-            <p className="mt-3 text-xs text-muted-foreground">準備中</p>
-          </li>
-        ))}
-      </ul>
+      <Suspense fallback={null}>
+        <OverdueInvoices />
+      </Suspense>
     </main>
   );
 }
@@ -92,6 +82,44 @@ async function ContractAlerts() {
           </Link>
         </p>
       )}
+    </section>
+  );
+}
+
+type OverdueRow = { id: string; invoice_number: string | null; due_date: string; total: number; clients: { name: string } | { name: string }[] | null };
+
+/** 支払期限を過ぎても、入金が記録されていない請求書(オーナー・管理者にだけ見える)。 */
+async function OverdueInvoices() {
+  const { current } = await requireCompany();
+  if (current.role === "member") return null;
+  const supabase = await getSupabase();
+  const { data } = await supabase
+    .from("invoices")
+    .select("id, invoice_number, due_date, total, clients(name)")
+    .eq("company_id", current.id)
+    .eq("status", "issued")
+    .lt("due_date", todayJst())
+    .order("due_date");
+  const rows = (data ?? []) as unknown as OverdueRow[];
+  if (rows.length === 0) return null;
+  return (
+    <section aria-label="入金が遅れている請求書" className="mt-8 border border-border p-4">
+      <h2 className="text-sm font-medium text-(--ui-destructive)">支払期限を過ぎた請求書: {rows.length} 件</h2>
+      <ul className="mt-3 divide-y divide-border">
+        {rows.slice(0, 5).map((i) => (
+          <li key={i.id}>
+            <Link href={`/invoices/${i.id}`} className="flex items-center justify-between gap-4 py-2 text-sm hover:bg-muted">
+              <span className="min-w-0 truncate">
+                {(Array.isArray(i.clients) ? i.clients[0] : i.clients)?.name}
+                <span className="ml-2 text-xs text-muted-foreground">{i.invoice_number}</span>
+              </span>
+              <span className="shrink-0 text-xs text-muted-foreground">
+                期限 {jpDate(i.due_date)} ・ {new Intl.NumberFormat("ja-JP").format(i.total)} 円
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
