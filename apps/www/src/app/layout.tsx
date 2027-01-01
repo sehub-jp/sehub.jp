@@ -4,6 +4,7 @@ import { adminUrl } from "@sehub/auth/urls";
 import { SiteFooter } from "@sehub/ui/site-footer";
 import { SiteHeader } from "@sehub/ui/site-header";
 import { SitePreferences } from "@sehub/ui/site-preferences";
+import { AuthNav } from "./auth-nav";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -31,10 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <SitePreferences>
-          <SiteHeader nav={[
-              { label: "管理画面", href: adminUrl },
-              { label: "ログイン", href: "/login" },
-            ]} />
+          <SiteHeader nav={[{ label: "管理画面", href: adminUrl }]} actions={<AuthNav />} />
           {children}
           <SiteFooter copyright="sehub.jp" />
         </SitePreferences>
