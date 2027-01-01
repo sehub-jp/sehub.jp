@@ -77,7 +77,17 @@ pnpm exec supabase db push                       # 適用する
      `/auth/reset` は、この形のリンクと、既定の形(`?code=`)の両方を受け付ける。ローカル(Mailpit)は既定の形のまま。
    - パスワードの最小の長さを 8 にする(Authentication → Sign In / Providers → Email。ローカルは config.jsonc で 8)。
    - 登録時のメール確認を有効にする。
-   - 自前のメール送信(SMTP)を設定する(内蔵のメールは送れる数が少ない)。
+   - 自前のメール送信(SMTP)を設定する(内蔵のメールは送れる数が少なく、すぐ「試行が多すぎます」になる)。Resend を使う手順:
+     1. Resend でドメインを追加する。本体のメールと分けるため、サブドメイン(例: `mail.sehub.jp`)にする。
+     2. Resend が示す DNS レコード(SPF、DKIM など)を、DNS に追加する。Resend の画面で Verified になるまで待つ。
+     3. Resend で API キーを作る(権限は Sending access、ドメインは上のもの)。キーは 1 回しか表示されない。**リポジトリには置かない。**
+     4. Supabase の Authentication → Emails → SMTP Settings で「Enable custom SMTP」をオンにし、次を入れる。
+        - Sender email: `noreply@mail.sehub.jp`(上のドメインのアドレス)、Sender name: `SeHub.JP`
+        - Host: `smtp.resend.com`、Port: `465`(587 でもよい)
+        - Username: `resend`、Password: 上の API キー
+     5. 保存したあと、新規登録かパスワード再設定を 1 通試し、届くこと・迷惑メールに入らないことを確かめる。
+     - ホスト名・ポート・ユーザー名は Resend の公式ドキュメントで最新の値を確かめること。
+     - SMTP を設定すると、メールの送信数の上限は Supabase の Authentication → Rate Limits で変えられる(既定は低い)。
    - `supabase config push` でローカルの設定を本番に反映することもできるが、本番の既存の設定を上書きするので、内容を確かめるまで使わない。
 4. Vercel の各アプリに環境変数を設定する。
    - `NEXT_PUBLIC_SUPABASE_URL`、`NEXT_PUBLIC_SUPABASE_ANON_KEY`(本番の公開用キー)
