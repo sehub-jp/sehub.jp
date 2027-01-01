@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { getSupabase } from "@sehub/auth/client";
 import { ActionButton, AuthForm, FormError, PasswordField } from "@sehub/ui/auth-form";
 import { MfaStepUp } from "../../mfa-step-up";
@@ -11,23 +11,36 @@ const MIN_PASSWORD = 8;
 type State = "checking" | "form" | "mfa" | "failed";
 
 /**
- * パスワード再設定のメールのリンクの行き先。
- * 同じブラウザで再設定を頼んでいれば、URL の code をクライアントが自動で読んでセッションになる。
- * 別の端末で開くと、セッションにならないので、最初からやり直してもらう。
+ * パスワード再設定のメールのリンクの行き先。リンクには 2 種類ある。
+ *  - `?token_hash=…&type=recovery`(メールのテンプレートで作るリンク): 開いた端末・ブラウザで、そのまま確認する。
+ *    別の端末でも使える。メールの安全確認(リンクを先に読み込むもの)では、トークンを使い切らない。
+ *  - `?code=…`(Supabase の既定のリンク): 同じブラウザで再設定を頼んでいるときだけ、URL の code を自動で読んでセッションになる。
  */
 export function ResetForm() {
   const router = useRouter();
   const [state, setState] = useState<State>("checking");
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
+  // トークンは 1 回しか使えない。開発時の二重実行(Strict Mode)で、2 回目の確認をしないようにする。
+  const started = useRef(false);
 
   useEffect(() => {
+    if (started.current) return;
+    started.current = true;
     const params = new URLSearchParams(window.location.search + "&" + window.location.hash.replace(/^#/, ""));
     const supabase = getSupabase();
     if (params.get("error") || params.get("error_code") || !supabase) {
       // URL の値で画面を切り替える(外部の状態の読み込み)。
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setState("failed");
+      return;
+    }
+    const tokenHash = params.get("token_hash");
+    if (tokenHash) {
+      // トークンをアドレスバーや履歴に残さない。
+      window.history.replaceState(null, "", window.location.pathname);
+      if (params.get("type") !== "recovery") return setState("failed");
+      void supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" }).then(({ data, error }) => setState(!error && data.session ? "form" : "failed"));
       return;
     }
     void supabase.auth.getSession().then(({ data }) => setState(data.session ? "form" : "failed"));

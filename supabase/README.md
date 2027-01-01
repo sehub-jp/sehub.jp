@@ -67,6 +67,14 @@ pnpm exec supabase db push                       # 適用する
    - パスキー(www のログイン用)を有効にする(Authentication → Passkeys)。`rp_id` は **`sehub.jp`**(あとから変えると、登録済みのパスキーが全部使えなくなる)、`rp_origins` は `https://sehub.jp`、`https://admin.sehub.jp`、`https://sysadmin.sehub.jp`(https で、末尾に `/` を付けない。主サイトを `www.sehub.jp` にするならそれも)。
    - **MFA の WebAuthn は使わない**: 本番(ホスト版)は未対応で、管理 API で有効にしようとすると 422 "Enabling of MFA with WebAuthn not currently supported" になる(確認済み)。sysadmin の二段階目は TOTP。
    - サイトの URL(Site URL)を `https://sehub.jp` にし、許可するリダイレクト先(Redirect URLs)に `https://sehub.jp/**`(確認メールの戻り先 `/auth/confirmed` と、パスワード再設定の戻り先 `/auth/reset` を含む)、`https://admin.sehub.jp/**`、`https://sysadmin.sehub.jp/**` を入れる。入っていないと、確認メールのリンクが Site URL に戻されてしまう。
+   - **パスワード再設定のメールのテンプレートを差し替える**(Authentication → Emails → Templates → Reset Password)。Supabase の既定のリンクは、再設定を頼んだのと同じブラウザで開かないと使えない(別の端末・メールアプリの内蔵ブラウザでは「このリンクは使えません」になる)。次のリンクにすると、どの端末でも使え、メールの安全確認(リンクの先読み)でもトークンを使い切らない:
+     ```html
+     <h2>パスワードの再設定</h2>
+     <p>次のリンクから、新しいパスワードを設定してください。</p>
+     <p><a href="{{ .SiteURL }}/auth/reset?token_hash={{ .TokenHash }}&type=recovery">パスワードを再設定する</a></p>
+     <p>心当たりがないときは、このメールを無視してください。</p>
+     ```
+     `/auth/reset` は、この形のリンクと、既定の形(`?code=`)の両方を受け付ける。ローカル(Mailpit)は既定の形のまま。
    - パスワードの最小の長さを 8 にする(Authentication → Sign In / Providers → Email。ローカルは config.jsonc で 8)。
    - 登録時のメール確認を有効にする。
    - 自前のメール送信(SMTP)を設定する(内蔵のメールは送れる数が少ない)。
