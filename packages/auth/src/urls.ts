@@ -30,3 +30,13 @@ export function safeNext(next: string | null | undefined): string {
   }
   return "/";
 }
+
+/**
+ * パスキー(WebAuthn)を結びつけるドメイン(Relying Party ID)。
+ * 本番は `sehub.jp`(www・admin・sysadmin など、すべてのサブドメインで同じパスキーを使う)。ローカルは `localhost`。
+ * Supabase の設定(`webauthn.rp_id`)と必ず同じ値にする。違うと登録も確認も失敗する。
+ */
+export function webauthnRpId(siteUrl: string): string {
+  const host = new URL(siteUrl).hostname;
+  return host === "sehub.jp" || host.endsWith(".sehub.jp") ? "sehub.jp" : host;
+}

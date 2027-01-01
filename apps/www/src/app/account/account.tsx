@@ -1,0 +1,80 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState, useTransition } from "react";
+import { getSupabase } from "@sehub/auth/client";
+import { ActionButton, FormError } from "@sehub/ui/auth-form";
+
+type Passkey = { id: string; friendly_name?: string | null; created_at?: string };
+
+export function Account() {
+  const [email, setEmail] = useState<string | null | undefined>(undefined);
+  const [passkeys, setPasskeys] = useState<Passkey[]>([]);
+  const [error, setError] = useState<string>();
+  const [pending, start] = useTransition();
+
+  const load = useCallback(async () => {
+    const supabase = getSupabase();
+    // getUser() は認証サーバーに問い合わせて確かめる。
+    const { data } = (await supabase?.auth.getUser()) ?? { data: { user: null } };
+    setEmail(data.user?.email ?? null);
+    if (data.user) {
+      const list = await supabase?.auth.passkey.list();
+      setPasskeys((list?.data as Passkey[] | null | undefined) ?? []);
+    }
+  }, []);
+
+  useEffect(() => {
+    // 画面を開いたときに、現在のログイン状態を外部(Supabase)から読み込む。
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
+
+  function register() {
+    setError(undefined);
+    start(async () => {
+      const { error } = (await getSupabase()?.auth.registerPasskey()) ?? { error: new Error("unavailable") };
+      if (error) return setError("パスキーを登録できませんでした(キャンセルされた可能性があります)。");
+      await load();
+    });
+  }
+
+  function signOut() {
+    start(async () => {
+      await getSupabase()?.auth.signOut();
+      await load();
+    });
+  }
+
+  if (email === undefined) return null;
+  if (email === null) {
+    return (
+      <p className="text-sm">
+        ログインしていません。{" "}
+        <Link href="/login?next=/account" className="underline underline-offset-4">
+          ログインする
+        </Link>
+      </p>
+    );
+  }
+
+  return (
+    <div className="flex max-w-sm flex-col gap-6">
+      <p className="text-sm">{email} でログインしています。</p>
+      <section>
+        <h2 className="text-sm font-medium">パスキー</h2>
+        <p className="mt-2 text-sm">登録済み: {passkeys.length} 件</p>
+        {passkeys.length === 0 && <p className="mt-1 text-sm text-muted-foreground">登録すると、次からパスワードなしでログインできます。</p>}
+        <div className="mt-3 flex flex-col gap-3">
+          <FormError>{error}</FormError>
+          <ActionButton onClick={register} pending={pending}>
+            パスキーを登録する
+          </ActionButton>
+        </div>
+      </section>
+      <ActionButton onClick={signOut} pending={pending} variant="plain">
+        ログアウト
+      </ActionButton>
+    </div>
+  );
+}

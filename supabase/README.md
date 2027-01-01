@@ -63,7 +63,7 @@ pnpm exec supabase db push                       # 適用する
 1. Supabase で本番のプロジェクトを作る(リージョンは東京)。
 2. 上の手順で移行を適用する。
 3. **認証の設定は、コンソールで手で行う。** `config.jsonc` はローカル専用で、移行には含まれない。
-   - パスキー(MFA の WebAuthn)を有効にし、`rp_id` を sysadmin のホスト名、`rp_origins` を sysadmin の URL にする。本番のプランで使えるかは未確認。TOTP は無効のままにする。
+   - パスキーを有効にする(Passkeys の画面と、Multi-Factor の WebAuthn の両方)。`rp_id` は **`sehub.jp`**(www・admin・sysadmin で共通。あとから変えると、登録済みのパスキーが全部使えなくなる)、`rp_origins` は `https://sehub.jp`、`https://www.sehub.jp`、`https://admin.sehub.jp`、`https://sysadmin.sehub.jp`(https で、末尾に `/` を付けない)。本番のプランで使えるかは未確認。TOTP は無効のままにする。
    - サイトの URL と、許可するリダイレクト先を設定する。
    - 登録時のメール確認を有効にする。
    - 自前のメール送信(SMTP)を設定する(内蔵のメールは送れる数が少ない)。

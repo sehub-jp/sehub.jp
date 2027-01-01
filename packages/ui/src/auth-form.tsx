@@ -11,9 +11,32 @@ import type { ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 
 /** フォーム全体の枠。縦に並べる。 */
-export function AuthForm({ action, children }: { action: (formData: FormData) => void; children: ReactNode }) {
+/**
+ * `action`: Server Action など。完了するとフォームの入力が消える(React の仕様)。
+ * `onSubmit`: ブラウザ側で処理するとき。失敗しても入力が残る。
+ */
+export function AuthForm({
+  action,
+  onSubmit,
+  children,
+}: {
+  action?: (formData: FormData) => void;
+  onSubmit?: (formData: FormData) => void;
+  children: ReactNode;
+}) {
   return (
-    <form action={action} className="flex w-full max-w-sm flex-col gap-4">
+    <form
+      action={action}
+      onSubmit={
+        onSubmit
+          ? (e) => {
+              e.preventDefault();
+              onSubmit(new FormData(e.currentTarget));
+            }
+          : undefined
+      }
+      className="flex w-full max-w-sm flex-col gap-4"
+    >
       {children}
     </form>
   );

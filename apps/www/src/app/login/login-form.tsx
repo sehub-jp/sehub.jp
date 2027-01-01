@@ -1,0 +1,57 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { getSupabase } from "@sehub/auth/client";
+import { safeNext } from "@sehub/auth/urls";
+import { ActionButton, AuthForm, FormError, PasswordField, TextField } from "@sehub/ui/auth-form";
+
+export function LoginForm({ next }: { next: string | null }) {
+  const [error, setError] = useState<string>();
+  const [pending, start] = useTransition();
+
+  // 戻り先は自サイトのパスか sehub.jp 系のドメインに限る(オープンリダイレクト対策)。
+  const done = () => window.location.assign(safeNext(next));
+
+  function password(formData: FormData) {
+    setError(undefined);
+    start(async () => {
+      const supabase = getSupabase();
+      if (!supabase) return setError("ログインは、いまは使えません。");
+      const { error } = await supabase.auth.signInWithPassword({
+        email: String(formData.get("email") ?? "").trim(),
+        password: String(formData.get("password") ?? ""),
+      });
+      // 理由は伝えない(登録の有無を調べられないように)。
+      if (error) return setError(error.status === 429 ? "試行が多すぎます。しばらくしてからもう一度お試しください。" : "メールアドレスかパスワードが正しくありません。");
+      done();
+    });
+  }
+
+  function passkey() {
+    setError(undefined);
+    start(async () => {
+      const supabase = getSupabase();
+      if (!supabase) return setError("ログインは、いまは使えません。");
+      const { error } = await supabase.auth.signInWithPasskey();
+      if (error) return setError("パスキーでログインできませんでした(キャンセルされた可能性があります)。");
+      done();
+    });
+  }
+
+  return (
+    <div className="flex max-w-sm flex-col gap-6">
+      <ActionButton onClick={passkey} pending={pending}>
+        パスキーでログイン
+      </ActionButton>
+      <p className="text-sm text-muted-foreground">または、メールアドレスとパスワードで</p>
+      <AuthForm onSubmit={password}>
+        <TextField label="メールアドレス" name="email" type="email" autoComplete="username webauthn" required />
+        <PasswordField label="パスワード" name="password" autoComplete="current-password" />
+        <FormError>{error}</FormError>
+        <ActionButton type="submit" pending={pending} variant="plain">
+          ログイン
+        </ActionButton>
+      </AuthForm>
+    </div>
+  );
+}

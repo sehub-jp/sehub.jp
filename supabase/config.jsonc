@@ -215,17 +215,17 @@
     // are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
     "password_requirements": "",
 
-    // Configure passkey sign-ins.
-    // "passkey": {
-    //   "enabled": false
-    // },
+    // パスキーでのログイン(www など。パスワードなし)。
+    "passkey": {
+      "enabled": true
+    },
 
-    // Configure WebAuthn relying party settings (required when passkey is enabled).
-    // sysadmin のパスキーは、sysadmin のホストにだけ結びつける(ローカルは localhost:3002)。
+    // パスキーを結びつけるドメイン。本番は rp_id を `sehub.jp` にして、www・admin・sysadmin で共通にする。
+    // ローカルは localhost(ポートは区別されないので、3 つのアプリで共通になる)。
     "webauthn": {
-      "rp_display_name": "SeHub.JP 運営管理",
+      "rp_display_name": "SeHub.JP",
       "rp_id": "localhost",
-      "rp_origins": ["http://localhost:3002"]
+      "rp_origins": ["http://localhost:3000", "http://localhost:3001", "http://localhost:3002"]
     },
 
     "rate_limit": {

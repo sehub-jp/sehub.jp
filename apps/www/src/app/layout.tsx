@@ -31,7 +31,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <SitePreferences>
-          <SiteHeader nav={[{ label: "管理画面", href: adminUrl }]} />
+          <SiteHeader nav={[
+              { label: "管理画面", href: adminUrl },
+              { label: "ログイン", href: "/login" },
+            ]} />
           {children}
           <SiteFooter copyright="sehub.jp" />
         </SitePreferences>
