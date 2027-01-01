@@ -45,6 +45,15 @@ async function Dashboard() {
         </p>
       </section>
 
+      <section className="mt-10 max-w-xl">
+        <h2 className="text-sm font-medium">運営者</h2>
+        <p className="mt-2 text-sm">
+          <Link href="/operators" className="underline underline-offset-4">
+            運営者を管理する
+          </Link>
+        </p>
+      </section>
+
       <div className="mt-10">
         <SignOutForm />
       </div>

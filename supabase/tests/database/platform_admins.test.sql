@@ -2,7 +2,7 @@
 begin;
 -- ローカルに本物の運営者がいても結果が変わらないよう、このトランザクションの中だけ空にする(最後に rollback される)。
 delete from public.platform_admins;
-select plan(27);
+select plan(29);
 
 -- 登録済みのユーザー(owner=最初の運営者 / second=あとから追加される人 / member=一般 / unconfirmed=メール未確認)
 insert into auth.users (id, email, email_confirmed_at) values
@@ -63,7 +63,7 @@ select throws_ok($$select public.platform_admin_remove('00000000-0000-0000-0000-
 -- 監査ログ
 select lives_ok($$select public.platform_audit('test.action', 'company', 'x', '{"k":1}')$$, '運営者は監査ログを書ける');
 select is((select actor from public.audit_log where action = 'test.action'), '00000000-0000-0000-0000-0000000000a1'::uuid, '記録の actor は呼び出した本人');
-select is((select count(*) from public.audit_log where action in ('platform_admin.add', 'platform_admin.remove')), 2::bigint, '運営者の追加・削除も記録される');
+select is((select count(*) from public.audit_log where action in ('platform_admin.add', 'platform_admin.remove') and actor in ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2')), 2::bigint, '運営者の追加・削除も記録される');
 select throws_ok($$update public.audit_log set action = 'x'$$, '42501', null, '運営者でも監査ログを更新できない');
 select throws_ok($$delete from public.audit_log$$, '42501', null, '運営者でも監査ログを削除できない');
 
@@ -78,6 +78,11 @@ reset role;
 select throws_ok($$update public.audit_log set action = 'x'$$, '42501', 'audit_log is append-only', 'postgres でも更新できない');
 select throws_ok($$delete from public.audit_log$$, '42501', 'audit_log is append-only', 'postgres でも削除できない');
 select throws_ok($$truncate public.audit_log$$, '42501', 'audit_log is append-only', 'postgres でも全削除できない');
+
+-- 操作の記録を残した運営者のアカウントを削除しても、記録は残り、削除もできる
+reset role;
+select lives_ok($$delete from auth.users where id = '00000000-0000-0000-0000-0000000000a1'$$, '記録を残した運営者のアカウントを削除できる');
+select ok(exists (select 1 from public.audit_log where actor = '00000000-0000-0000-0000-0000000000a1'), '記録は残り、actor はそのまま');
 
 select * from finish();
 rollback;
