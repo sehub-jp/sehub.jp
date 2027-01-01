@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { SignOutForm } from "../sign-out-form";
+import { SignOutForm } from "../../sign-out-form";
 import { safePath } from "@/lib/paths";
 import { getSessionState } from "@/lib/session";
 import { MfaForm } from "./mfa-form";

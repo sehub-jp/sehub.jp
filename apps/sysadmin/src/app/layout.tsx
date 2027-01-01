@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { SiteFooter } from "@sehub/ui/site-footer";
-import { SiteHeader } from "@sehub/ui/site-header";
 import { SitePreferences } from "@sehub/ui/site-preferences";
 import "./globals.css";
 
@@ -31,9 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <SitePreferences>
-          <SiteHeader suffix="運営管理" />
           {children}
-          <SiteFooter copyright="sehub.jp" />
         </SitePreferences>
       </body>
     </html>

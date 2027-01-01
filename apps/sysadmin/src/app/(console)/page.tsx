@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { SignOutForm } from "./sign-out-form";
 import { requireOperator } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase";
 
@@ -54,9 +53,6 @@ async function Dashboard() {
         </p>
       </section>
 
-      <div className="mt-10">
-        <SignOutForm />
-      </div>
     </>
   );
 }
