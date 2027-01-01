@@ -26,7 +26,10 @@ async function Account() {
       <p className="truncate px-2 text-muted-foreground" title={operator.email ?? undefined}>
         {operator.email}
       </p>
-      <SignOutForm />
+      {/* ボタンの文字を、上のメールの文字(px-2)と左端をそろえる。 */}
+      <div className="px-2">
+        <SignOutForm />
+      </div>
     </div>
   );
 }
