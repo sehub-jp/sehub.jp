@@ -66,7 +66,8 @@ pnpm exec supabase db push                       # 適用する
    - 二段階認証(TOTP)を有効にする(初期値で有効)。復旧コード(recovery codes)を使うかは未確認。
    - パスキー(www のログイン用)を有効にする(Authentication → Passkeys)。`rp_id` は **`sehub.jp`**(あとから変えると、登録済みのパスキーが全部使えなくなる)、`rp_origins` は `https://sehub.jp`、`https://admin.sehub.jp`、`https://sysadmin.sehub.jp`(https で、末尾に `/` を付けない。主サイトを `www.sehub.jp` にするならそれも)。
    - **MFA の WebAuthn は使わない**: 本番(ホスト版)は未対応で、管理 API で有効にしようとすると 422 "Enabling of MFA with WebAuthn not currently supported" になる(確認済み)。sysadmin の二段階目は TOTP。
-   - サイトの URL と、許可するリダイレクト先を設定する。
+   - サイトの URL(Site URL)を `https://sehub.jp` にし、許可するリダイレクト先(Redirect URLs)に `https://sehub.jp/**`(確認メールのリンクの戻り先 `/auth/confirmed` を含む)、`https://admin.sehub.jp/**`、`https://sysadmin.sehub.jp/**` を入れる。入っていないと、確認メールのリンクが Site URL に戻されてしまう。
+   - パスワードの最小の長さを 8 にする(Authentication → Sign In / Providers → Email。ローカルは config.jsonc で 8)。
    - 登録時のメール確認を有効にする。
    - 自前のメール送信(SMTP)を設定する(内蔵のメールは送れる数が少ない)。
    - `supabase config push` でローカルの設定を本番に反映することもできるが、本番の既存の設定を上書きするので、内容を確かめるまで使わない。

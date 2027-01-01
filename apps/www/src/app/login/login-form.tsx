@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { getSupabase } from "@sehub/auth/client";
 import { safeNext } from "@sehub/auth/urls";
@@ -22,7 +23,12 @@ export function LoginForm({ next }: { next: string | null }) {
         password: String(formData.get("password") ?? ""),
       });
       // 理由は伝えない(登録の有無を調べられないように)。
-      if (error) return setError(error.status === 429 ? "試行が多すぎます。しばらくしてからもう一度お試しください。" : "メールアドレスかパスワードが正しくありません。");
+      if (error) {
+        if (error.status === 429) return setError("試行が多すぎます。しばらくしてからもう一度お試しください。");
+        // パスワードが合っているときだけ返る。確認メールのリンクを開いていない人への案内。
+        if (error.code === "email_not_confirmed") return setError("メールアドレスの確認が済んでいません。確認メールのリンクを開いてください。");
+        return setError("メールアドレスかパスワードが正しくありません。");
+      }
       done();
     });
   }
@@ -57,6 +63,12 @@ export function LoginForm({ next }: { next: string | null }) {
           ログイン
         </ActionButton>
       </AuthForm>
+      <p className="text-sm text-muted-foreground">
+        アカウントをお持ちでない方は{" "}
+        <Link href="/signup" className="underline underline-offset-4">
+          新規登録
+        </Link>
+      </p>
     </div>
   );
 }
